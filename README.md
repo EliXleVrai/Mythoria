@@ -1,42 +1,91 @@
-# Chroniques — plateforme de JDR
+# Mythoria — V1
 
-Application Next.js + Supabase, conçue pour être déployée sur Vercel.
+Application privée de jeu de rôle sur table : connexion Google, campagnes, fiches de personnage et inventaires, avec un espace administrateur.
 
-## Fonctionnalités du socle
-- Connexion Google via Supabase Auth.
-- Campagnes ouvertes, créées par un administrateur.
-- Inscription à une campagne et limite d'un personnage par utilisateur/campagne (contrainte SQL).
-- Classes configurables avec statistiques de départ JSON.
-- Fiche personnage : prénom, nom, classe, histoire, statistiques extensibles.
-- Inventaire avec nom, description et quantité.
-- RLS Supabase : joueurs limités à leurs données, administration réservée au rôle `admin`.
+## 1. Pré-requis
 
-## Installation locale
-1. Installer Node.js 20 ou plus récent.
-2. `npm install`
-3. Copier `.env.example` vers `.env.local` et renseigner l'URL Supabase et la clé anon.
-4. Exécuter `supabase/migrations/0001_initial_schema.sql` dans le SQL Editor de Supabase.
-5. Dans Supabase > Authentication > Providers, activer Google et renseigner les identifiants OAuth Google.
-6. Ajouter les URL de redirection Supabase : `http://localhost:3000/auth/callback` et l'URL de production `https://TON-DOMAINE.vercel.app/auth/callback`.
-7. `npm run dev`
+- Node.js 20 ou plus récent
+- Un projet Supabase
+- Un compte Google Cloud pour OAuth
 
-## Donner le rôle administrateur
-1. Connecte-toi une première fois sur le site avec ton compte Google.
-2. Dans Supabase SQL Editor, exécute la requête en bas du fichier `supabase/migrations/0001_initial_schema.sql`, en remplaçant `TON-EMAIL-GOOGLE` par l'adresse de ton compte.
-3. Recharge le site. Le lien Administration apparaît dans la navigation.
+## 2. Installation locale
 
-Ne jamais donner le rôle admin depuis le navigateur. La promotion se fait uniquement depuis l'environnement Supabase de confiance.
+```bash
+npm install
+cp .env.example .env.local
+```
 
-## Déploiement GitHub + Vercel
-- Pousser ce dossier dans un dépôt GitHub.
-- Importer le dépôt dans Vercel.
-- Ajouter `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` dans les variables d'environnement Vercel.
-- Déployer puis ajouter l'URL Vercel aux URL de redirection autorisées dans Supabase Auth.
+Renseigne ensuite les deux variables dans `.env.local` :
 
-## Couvertures de campagne
-La première version accepte une URL d'image publique. Le branchement de l'upload direct vers Supabase Storage pourra être ajouté ensuite.
+```env
+VITE_SUPABASE_URL=https://TON-PROJET.supabase.co
+VITE_SUPABASE_ANON_KEY=TA_CLE_ANON
+```
 
-## Notes de sécurité / périmètre
-- Les politiques RLS constituent la frontière de sécurité ; ne jamais exposer une clé `service_role` dans le navigateur.
-- Les classes sont gérées par l'administrateur. Les stats de départ sont copiées dans le personnage à sa création ; changer ensuite la classe ne réinitialise pas les statistiques.
-- Les joueurs peuvent modifier leur propre fiche et inventaire. L'administrateur peut gérer toutes les fiches et inventaires.
+Tu trouveras ces valeurs dans Supabase > Project Settings > API. La clé `anon` / publishable est prévue pour être utilisée côté navigateur ; **ne mets jamais la clé `service_role` dans le site**.
+
+Démarre le site :
+
+```bash
+npm run dev
+```
+
+## 3. Préparer Supabase
+
+1. Ouvre ton projet Supabase.
+2. Va dans **SQL Editor**.
+3. Colle et exécute le contenu de `supabase/schema.sql`.
+4. Va dans **Authentication > Providers > Google** et active Google.
+5. Configure les identifiants OAuth Google (Client ID et Client Secret) dans Supabase.
+6. Dans **Authentication > URL Configuration**, ajoute l'URL locale `http://localhost:5173` dans les Redirect URLs. Tu ajouteras ensuite l'URL Vercel de production, par exemple `https://ton-site.vercel.app/**`.
+
+### Configurer Google Cloud
+
+Dans Google Cloud Console, crée un identifiant OAuth de type **Application Web**. Dans les URI de redirection autorisés, ajoute l'URL de callback affichée par Supabase dans la configuration du fournisseur Google. Copie le Client ID et le Client Secret dans Supabase (pas dans le fichier `.env.local`).
+
+## 4. Mettre ton compte en administrateur
+
+1. Lance le site et connecte-toi une première fois avec ton compte Google.
+2. Dans Supabase > **SQL Editor**, exécute cette requête en remplaçant l'adresse par celle de ton compte Google :
+
+```sql
+update public.profiles
+set role = 'admin'
+where id = (
+  select id from auth.users
+  where lower(email) = lower('TON-EMAIL-GOOGLE')
+);
+```
+
+3. Déconnecte-toi puis reconnecte-toi (ou recharge la page). L'entrée **Administration** apparaîtra dans le menu.
+
+Le rôle est stocké dans `profiles` et vérifié par les politiques RLS de Supabase. Un utilisateur standard ne dispose d'aucune politique lui permettant de modifier son propre rôle.
+
+## 5. Déployer sur Vercel
+
+1. Envoie le dossier sur un dépôt GitHub.
+2. Dans Vercel, importe le dépôt.
+3. Le framework Vite est détecté automatiquement. Build command : `npm run build`. Output directory : `dist`.
+4. Dans Vercel > Settings > Environment Variables, ajoute `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`.
+5. Redéploie après avoir ajouté les variables.
+6. Ajoute ton URL Vercel dans les Redirect URLs Supabase.
+
+Le fichier `vercel.json` gère les réécritures nécessaires au fonctionnement de l'application.
+
+## Fonctionnalités présentes
+
+- Connexion / déconnexion via Google.
+- Liste des campagnes accessibles aux utilisateurs connectés.
+- Création, modification et suppression des campagnes (admin).
+- Image de couverture via URL.
+- Une fiche personnage par utilisateur et par campagne (contrainte unique en base).
+- Statistiques de base : PV, force, dextérité, intelligence et défense.
+- Inventaire personnel : ajout, modification et suppression d'objets et quantités.
+- Consultation et gestion des fiches et inventaires par l'administrateur.
+- Sécurité des données avec Row Level Security (RLS).
+
+## Notes V1
+
+- Les images de couverture sont renseignées par URL. L'upload direct dans Supabase Storage pourra être ajouté dans une prochaine version.
+- Le modèle de fiche est volontairement générique : les systèmes de jeu et statistiques spécifiques pourront être adaptés plus tard.
+- L'accès au site est réservé aux utilisateurs connectés ; pense à ne partager le lien qu'avec ton groupe pour cette première version.
