@@ -646,7 +646,12 @@ export default function App() {
                         <div>
                           <p className="eyebrow">VOTRE PERSONNAGE</p>
                           <h2>{selectedCharacter.name}</h2>
-                          {selectedCharacter.role_id && <p className="muted character-role">{roles.find((role) => role.id === selectedCharacter.role_id)?.name ?? 'Rôle inconnu'}</p>}
+                          {selectedCharacter.role_id && (
+                            <p className="muted character-role">
+                              {roles.find((role) => role.id === selectedCharacter.role_id)?.name ??
+                                'Rôle inconnu'}
+                            </p>
+                          )}
                         </div>
                         <div className="actions">
                           <button
