@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "dev": "vite --config config/vite.config.ts",
+    "build": "tsc -b && vite build --config config/vite.config.ts",
+    "preview": "vite preview --config config/vite.config.ts",
+    "format": "prettier --config config/prettier.json --write .",
+    "format:check": "prettier --config config/prettier.json --check ."
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
