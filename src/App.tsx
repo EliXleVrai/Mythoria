@@ -871,9 +871,10 @@ export default function App() {
               <Field label="Rôle / archétype">
                 <select name="role_id" defaultValue={editingCharacter?.role_id ?? ''} onChange={(e) => {
                   const role = roles.find((entry) => entry.id === Number(e.currentTarget.value))
-                  if (!role || !e.currentTarget.form) return
+                  const form = e.currentTarget.form
+                  if (!role || !form) return
                   ;(['hp','max_hp','strength','dexterity','intelligence','defense'] as const).forEach((key) => {
-                    const field = e.currentTarget.form?.elements.namedItem(key) as HTMLInputElement | null
+                    const field = form.elements.namedItem(key) as HTMLInputElement | null
                     if (field) field.value = String(role[key])
                   })
                 }}>
