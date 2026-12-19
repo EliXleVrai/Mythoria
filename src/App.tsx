@@ -45,8 +45,24 @@ type Character = {
   role_id: number | null
 }
 type CatalogItem = { id: number; name: string; description: string }
-type Role = { id: number; name: string; description: string; hp: number; max_hp: number; strength: number; dexterity: number; intelligence: number; defense: number }
-type Item = { id: string; character_id: string; item_id: number; quantity: number; item_catalog?: CatalogItem }
+type Role = {
+  id: number
+  name: string
+  description: string
+  hp: number
+  max_hp: number
+  strength: number
+  dexterity: number
+  intelligence: number
+  defense: number
+}
+type Item = {
+  id: string
+  character_id: string
+  item_id: number
+  quantity: number
+  item_catalog?: CatalogItem
+}
 type Profile = {
   id: string
   role: 'admin' | 'user'
@@ -126,21 +142,38 @@ export default function App() {
   useEffect(() => {
     if (!user || !supabase) return
     const channel = supabase.channel('mythoria-live-updates')
-    ;['campaigns', 'characters', 'inventory_items', 'item_catalog', 'role_catalog', 'profiles'].forEach((table) => {
-      channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => { void loadData(false) })
+    ;[
+      'campaigns',
+      'characters',
+      'inventory_items',
+      'item_catalog',
+      'role_catalog',
+      'profiles',
+    ].forEach((table) => {
+      channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => {
+        void loadData(false)
+      })
     })
     channel.subscribe()
-    return () => { void supabase.removeChannel(channel) }
+    return () => {
+      void supabase.removeChannel(channel)
+    }
   }, [user])
 
   async function loadData(showLoader = true) {
     if (!supabase || !user) return
     if (showLoader) setLoading(true)
     const [p, c, ch, it, catalog, roleData] = await Promise.all([
-      supabase.from('profiles').select('id,role,display_name,avatar_url').eq('id', user.id).maybeSingle(),
+      supabase
+        .from('profiles')
+        .select('id,role,display_name,avatar_url')
+        .eq('id', user.id)
+        .maybeSingle(),
       supabase.from('campaigns').select('*').order('created_at', { ascending: false }),
       supabase.from('characters').select('*'),
-      supabase.from('inventory_items').select('id,character_id,item_id,quantity,item_catalog(id,name,description)'),
+      supabase
+        .from('inventory_items')
+        .select('id,character_id,item_id,quantity,item_catalog(id,name,description)'),
       supabase.from('item_catalog').select('id,name,description').order('name'),
       supabase.from('role_catalog').select('*').order('name'),
     ])
@@ -149,8 +182,12 @@ export default function App() {
     setProfile(p.data)
     setCampaigns(c.data ?? [])
     setCharacters(ch.data ?? [])
-    setSelectedCharacter((current) => current ? (ch.data ?? []).find((character) => character.id === current.id) ?? null : null)
-    setSelectedCampaign((current) => current ? (c.data ?? []).find((campaign) => campaign.id === current.id) ?? null : null)
+    setSelectedCharacter((current) =>
+      current ? ((ch.data ?? []).find((character) => character.id === current.id) ?? null) : null,
+    )
+    setSelectedCampaign((current) =>
+      current ? ((c.data ?? []).find((campaign) => campaign.id === current.id) ?? null) : null,
+    )
     setItems((it.data ?? []) as Item[])
     setItemCatalog(catalog.data ?? [])
     setRoles(roleData.data ?? [])
@@ -184,15 +221,26 @@ export default function App() {
     const url = String(f.get('cover_url')).trim()
     let coverUrl = url || editingCampaign?.cover_url || null
     if (file?.size) {
-      if (!file.type.startsWith('image/') || !['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) return flash('Format accepté : JPG, PNG, WEBP ou GIF.')
+      if (
+        !file.type.startsWith('image/') ||
+        !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)
+      )
+        return flash('Format accepté : JPG, PNG, WEBP ou GIF.')
       if (file.size > 5 * 1024 * 1024) return flash('L’image doit faire 5 Mo maximum.')
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-').slice(-100)
       const path = `${user?.id ?? 'admin'}/${crypto.randomUUID()}-${safeName}`
-      const upload = await supabase.storage.from('campaign-covers').upload(path, file, { upsert: false, contentType: file.type })
+      const upload = await supabase.storage
+        .from('campaign-covers')
+        .upload(path, file, { upsert: false, contentType: file.type })
       if (upload.error) return flash(upload.error.message)
-      coverUrl = supabase.storage.from('campaign-covers').getPublicUrl(upload.data.path).data.publicUrl
+      coverUrl = supabase.storage.from('campaign-covers').getPublicUrl(upload.data.path)
+        .data.publicUrl
     }
-    const payload = { name: String(f.get('name')).trim(), description: String(f.get('description')).trim(), cover_url: coverUrl }
+    const payload = {
+      name: String(f.get('name')).trim(),
+      description: String(f.get('description')).trim(),
+      cover_url: coverUrl,
+    }
     const result = editingCampaign
       ? await supabase.from('campaigns').update(payload).eq('id', editingCampaign.id)
       : await supabase.from('campaigns').insert(payload)
@@ -241,12 +289,25 @@ export default function App() {
     const f = new FormData(e.currentTarget)
     const itemId = Number(f.get('item_id'))
     const quantity = Math.max(1, Number(f.get('quantity')))
-    const existing = items.find((item) => item.character_id === selectedCharacter.id && item.item_id === itemId && item.id !== editingItem?.id)
+    const existing = items.find(
+      (item) =>
+        item.character_id === selectedCharacter.id &&
+        item.item_id === itemId &&
+        item.id !== editingItem?.id,
+    )
     const result = editingItem
-      ? await supabase.from('inventory_items').update({ item_id: itemId, quantity }).eq('id', editingItem.id)
+      ? await supabase
+          .from('inventory_items')
+          .update({ item_id: itemId, quantity })
+          .eq('id', editingItem.id)
       : existing
-        ? await supabase.from('inventory_items').update({ quantity: existing.quantity + quantity }).eq('id', existing.id)
-        : await supabase.from('inventory_items').insert({ character_id: selectedCharacter.id, item_id: itemId, quantity })
+        ? await supabase
+            .from('inventory_items')
+            .update({ quantity: existing.quantity + quantity })
+            .eq('id', existing.id)
+        : await supabase
+            .from('inventory_items')
+            .insert({ character_id: selectedCharacter.id, item_id: itemId, quantity })
     if (result.error) return flash(result.error.message)
     setItemForm(false)
     setEditingItem(null)
@@ -257,14 +318,35 @@ export default function App() {
     if (!supabase || !isAdmin || !catalogForm) return
     const f = new FormData(e.currentTarget)
     const table = catalogForm === 'item' ? 'item_catalog' : 'role_catalog'
-    const payload = catalogForm === 'item' ? { name: String(f.get('name')).trim(), description: String(f.get('description')).trim() } : { name: String(f.get('name')).trim(), description: String(f.get('description')).trim(), hp: Number(f.get('hp')), max_hp: Number(f.get('max_hp')), strength: Number(f.get('strength')), dexterity: Number(f.get('dexterity')), intelligence: Number(f.get('intelligence')), defense: Number(f.get('defense')) }
-    const result = editingCatalogId === null ? await supabase.from(table).insert(payload) : await supabase.from(table).update(payload).eq('id', editingCatalogId)
+    const payload =
+      catalogForm === 'item'
+        ? { name: String(f.get('name')).trim(), description: String(f.get('description')).trim() }
+        : {
+            name: String(f.get('name')).trim(),
+            description: String(f.get('description')).trim(),
+            hp: Number(f.get('hp')),
+            max_hp: Number(f.get('max_hp')),
+            strength: Number(f.get('strength')),
+            dexterity: Number(f.get('dexterity')),
+            intelligence: Number(f.get('intelligence')),
+            defense: Number(f.get('defense')),
+          }
+    const result =
+      editingCatalogId === null
+        ? await supabase.from(table).insert(payload)
+        : await supabase.from(table).update(payload).eq('id', editingCatalogId)
     if (result.error) return flash(result.error.message)
-    setCatalogForm(null); setEditingCatalogId(null); await loadData(false); flash('Catalogue mis à jour.')
+    setCatalogForm(null)
+    setEditingCatalogId(null)
+    await loadData(false)
+    flash('Catalogue mis à jour.')
   }
   async function deleteCatalog(type: 'item' | 'role', id: number) {
     if (!supabase || !isAdmin || !confirm('Supprimer cet élément du catalogue ?')) return
-    const { error } = await supabase.from(type === 'item' ? 'item_catalog' : 'role_catalog').delete().eq('id', id)
+    const { error } = await supabase
+      .from(type === 'item' ? 'item_catalog' : 'role_catalog')
+      .delete()
+      .eq('id', id)
     if (error) return flash(error.message)
     await loadData(false)
   }
@@ -385,12 +467,20 @@ export default function App() {
         >
           <Compass size={17} /> Campagnes
         </button>
-        <button className={`nav-link ${page === 'roles' ? 'active' : ''}`} onClick={() => setPage('roles')}>
+        <button
+          className={`nav-link ${page === 'roles' ? 'active' : ''}`}
+          onClick={() => setPage('roles')}
+        >
           <Crown size={17} /> Rôles
         </button>
-        {isAdmin && <button className={`nav-link ${page === 'admin' ? 'active' : ''}`} onClick={() => setPage('admin')}>
-          <Shield size={17} /> Administration <span className="admin-dot" />
-        </button>}
+        {isAdmin && (
+          <button
+            className={`nav-link ${page === 'admin' ? 'active' : ''}`}
+            onClick={() => setPage('admin')}
+          >
+            <Shield size={17} /> Administration <span className="admin-dot" />
+          </button>
+        )}
         <div className="sidebar-bottom">
           <div className="profile-mini">
             <img
@@ -415,7 +505,13 @@ export default function App() {
           <div className="breadcrumb">
             MYTHORIA <ChevronRight size={13} />{' '}
             <span>
-              {page === 'admin' ? 'ADMINISTRATION' : page === 'character' ? 'CAMPAGNE' : page === 'roles' ? 'RÔLES' : 'MES CAMPAGNES'}
+              {page === 'admin'
+                ? 'ADMINISTRATION'
+                : page === 'character'
+                  ? 'CAMPAGNE'
+                  : page === 'roles'
+                    ? 'RÔLES'
+                    : 'MES CAMPAGNES'}
             </span>
           </div>
           <div className="top-user">
@@ -629,8 +725,12 @@ export default function App() {
                                     <Package size={16} />
                                   </div>
                                   <div className="item-copy">
-                                    <strong>{item.item_catalog?.name ?? `Objet #${item.item_id}`}</strong>
-                                    <span>{item.item_catalog?.description || 'Sans description'}</span>
+                                    <strong>
+                                      {item.item_catalog?.name ?? `Objet #${item.item_id}`}
+                                    </strong>
+                                    <span>
+                                      {item.item_catalog?.description || 'Sans description'}
+                                    </span>
                                   </div>
                                   <span className="item-quantity">×{item.quantity}</span>
                                   <button
@@ -682,11 +782,61 @@ export default function App() {
               )}
               {page === 'roles' && (
                 <>
-                  <div className="page-heading"><div><p className="eyebrow">ARCHIVES DE MYTHORIA</p><h1>Les rôles<span className="gold-dot">.</span></h1><p className="muted">Découvrez les archétypes et leurs caractéristiques.</p></div><div className="heading-icon"><Crown size={23} /></div></div>
-                  {roles.length ? <div className="role-grid">{roles.map((role) => <article className="sheet-card role-card" key={role.id}><div className="card-kicker"><Crown size={15} /> ARCHÉTYPE</div><h2>{role.name}</h2><p className="muted">{role.description || 'Aucune description.'}</p><div className="stat-grid">{[['PV',role.hp+'/'+role.max_hp],['FORCE',role.strength],['DEXTÉRITÉ',role.dexterity],['INTELLIGENCE',role.intelligence],['DÉFENSE',role.defense]].map(([label,value]) => <div className="stat-box" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></article>)}</div> : <div className="empty-state"><h3>Aucun rôle disponible.</h3><p>Les rôles seront ajoutés par un administrateur.</p></div>}
+                  <div className="page-heading">
+                    <div>
+                      <p className="eyebrow">ARCHIVES DE MYTHORIA</p>
+                      <h1>
+                        Les rôles<span className="gold-dot">.</span>
+                      </h1>
+                      <p className="muted">Découvrez les archétypes et leurs caractéristiques.</p>
+                    </div>
+                    <div className="heading-icon">
+                      <Crown size={23} />
+                    </div>
+                  </div>
+                  {roles.length ? (
+                    <div className="role-grid">
+                      {roles.map((role) => (
+                        <article className="sheet-card role-card" key={role.id}>
+                          <div className="card-kicker">
+                            <Crown size={15} /> ARCHÉTYPE
+                          </div>
+                          <h2>{role.name}</h2>
+                          <p className="muted">{role.description || 'Aucune description.'}</p>
+                          <div className="stat-grid">
+                            {[
+                              ['PV', role.hp + '/' + role.max_hp],
+                              ['FORCE', role.strength],
+                              ['DEXTÉRITÉ', role.dexterity],
+                              ['INTELLIGENCE', role.intelligence],
+                              ['DÉFENSE', role.defense],
+                            ].map(([label, value]) => (
+                              <div className="stat-box" key={label}>
+                                <span>{label}</span>
+                                <strong>{value}</strong>
+                              </div>
+                            ))}
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="empty-state">
+                      <h3>Aucun rôle disponible.</h3>
+                      <p>Les rôles seront ajoutés par un administrateur.</p>
+                    </div>
+                  )}
                 </>
               )}
-              {page === 'admin' && !isAdmin && <div className="empty-state"><h3>Accès refusé.</h3><p>Cette section est réservée aux administrateurs.</p><button className="primary-button" onClick={() => setPage('campaigns')}>Retour aux campagnes</button></div>}
+              {page === 'admin' && !isAdmin && (
+                <div className="empty-state">
+                  <h3>Accès refusé.</h3>
+                  <p>Cette section est réservée aux administrateurs.</p>
+                  <button className="primary-button" onClick={() => setPage('campaigns')}>
+                    Retour aux campagnes
+                  </button>
+                </div>
+              )}
               {page === 'admin' && isAdmin && (
                 <>
                   <div className="page-heading">
@@ -710,8 +860,14 @@ export default function App() {
                       <span>PERSONNAGES</span>
                       <strong>{characters.length}</strong>
                     </div>
-                    <div><span>OBJETS EN INVENTAIRE</span><strong>{items.length}</strong></div>
-                    <div><span>RÔLES</span><strong>{roles.length}</strong></div>
+                    <div>
+                      <span>OBJETS EN INVENTAIRE</span>
+                      <strong>{items.length}</strong>
+                    </div>
+                    <div>
+                      <span>RÔLES</span>
+                      <strong>{roles.length}</strong>
+                    </div>
                   </div>
                   <div className="admin-section-head">
                     <div>
@@ -761,10 +917,94 @@ export default function App() {
                       </div>
                     ))}
                   </div>
-                  <div className="admin-section-head character-admin-head"><div><h2>Catalogue d’objets</h2><p className="muted">Objets partagés, référencés par identifiant unique.</p></div><button className="primary-button" onClick={() => { setCatalogForm('item'); setEditingCatalogId(null) }}><Plus size={16} /> Nouvel objet</button></div>
-                  <div className="admin-table">{itemCatalog.map((item) => <div className="admin-row" key={item.id}><div className="table-thumb"><Package size={16}/></div><div className="table-main"><strong>{item.name}</strong><span>{item.description || 'Sans description'} · ID {item.id}</span></div><button className="tiny-action" onClick={() => { setCatalogForm('item'); setEditingCatalogId(item.id) }}><Pencil size={15}/></button><button className="tiny-action" onClick={() => deleteCatalog('item', item.id)}><Trash2 size={15}/></button></div>)}</div>
-                  <div className="admin-section-head character-admin-head"><div><h2>Catalogue des rôles</h2><p className="muted">Archétypes et statistiques de référence.</p></div><button className="primary-button" onClick={() => { setCatalogForm('role'); setEditingCatalogId(null) }}><Plus size={16} /> Nouveau rôle</button></div>
-                  <div className="admin-table">{roles.map((role) => <div className="admin-row" key={role.id}><div className="table-thumb"><Crown size={16}/></div><div className="table-main"><strong>{role.name}</strong><span>{role.description || 'Sans description'}</span></div><button className="tiny-action" onClick={() => { setCatalogForm('role'); setEditingCatalogId(role.id) }}><Pencil size={15}/></button><button className="tiny-action" onClick={() => deleteCatalog('role', role.id)}><Trash2 size={15}/></button></div>)}</div>
+                  <div className="admin-section-head character-admin-head">
+                    <div>
+                      <h2>Catalogue d’objets</h2>
+                      <p className="muted">Objets partagés, référencés par identifiant unique.</p>
+                    </div>
+                    <button
+                      className="primary-button"
+                      onClick={() => {
+                        setCatalogForm('item')
+                        setEditingCatalogId(null)
+                      }}
+                    >
+                      <Plus size={16} /> Nouvel objet
+                    </button>
+                  </div>
+                  <div className="admin-table">
+                    {itemCatalog.map((item) => (
+                      <div className="admin-row" key={item.id}>
+                        <div className="table-thumb">
+                          <Package size={16} />
+                        </div>
+                        <div className="table-main">
+                          <strong>{item.name}</strong>
+                          <span>
+                            {item.description || 'Sans description'} · ID {item.id}
+                          </span>
+                        </div>
+                        <button
+                          className="tiny-action"
+                          onClick={() => {
+                            setCatalogForm('item')
+                            setEditingCatalogId(item.id)
+                          }}
+                        >
+                          <Pencil size={15} />
+                        </button>
+                        <button
+                          className="tiny-action"
+                          onClick={() => deleteCatalog('item', item.id)}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="admin-section-head character-admin-head">
+                    <div>
+                      <h2>Catalogue des rôles</h2>
+                      <p className="muted">Archétypes et statistiques de référence.</p>
+                    </div>
+                    <button
+                      className="primary-button"
+                      onClick={() => {
+                        setCatalogForm('role')
+                        setEditingCatalogId(null)
+                      }}
+                    >
+                      <Plus size={16} /> Nouveau rôle
+                    </button>
+                  </div>
+                  <div className="admin-table">
+                    {roles.map((role) => (
+                      <div className="admin-row" key={role.id}>
+                        <div className="table-thumb">
+                          <Crown size={16} />
+                        </div>
+                        <div className="table-main">
+                          <strong>{role.name}</strong>
+                          <span>{role.description || 'Sans description'}</span>
+                        </div>
+                        <button
+                          className="tiny-action"
+                          onClick={() => {
+                            setCatalogForm('role')
+                            setEditingCatalogId(role.id)
+                          }}
+                        >
+                          <Pencil size={15} />
+                        </button>
+                        <button
+                          className="tiny-action"
+                          onClick={() => deleteCatalog('role', role.id)}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                   <div className="admin-section-head character-admin-head">
                     <div>
                       <h2>Personnages</h2>
@@ -827,7 +1067,11 @@ export default function App() {
               />
             </Field>
             <Field label="Importer une image (5 Mo maximum)">
-              <input name="cover_file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+              <input
+                name="cover_file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+              />
             </Field>
             <Field label="Ou URL de l’image de couverture">
               <input
@@ -869,16 +1113,27 @@ export default function App() {
             </Field>
             <div className="form-grid">
               <Field label="Rôle / archétype">
-                <select name="role_id" defaultValue={editingCharacter?.role_id ?? ''} onChange={(e) => {
-                  const role = roles.find((entry) => entry.id === Number(e.currentTarget.value))
-                  const form = e.currentTarget.form
-                  if (!role || !form) return
-                  ;(['hp','max_hp','strength','dexterity','intelligence','defense'] as const).forEach((key) => {
-                    const field = form.elements.namedItem(key) as HTMLInputElement | null
-                    if (field) field.value = String(role[key])
-                  })
-                }}>
-                  <option value="">Aucun rôle</option>{roles.map((role) => <option value={role.id} key={role.id}>{role.name}</option>)}
+                <select
+                  name="role_id"
+                  defaultValue={editingCharacter?.role_id ?? ''}
+                  onChange={(e) => {
+                    const role = roles.find((entry) => entry.id === Number(e.currentTarget.value))
+                    const form = e.currentTarget.form
+                    if (!role || !form) return
+                    ;(
+                      ['hp', 'max_hp', 'strength', 'dexterity', 'intelligence', 'defense'] as const
+                    ).forEach((key) => {
+                      const field = form.elements.namedItem(key) as HTMLInputElement | null
+                      if (field) field.value = String(role[key])
+                    })
+                  }}
+                >
+                  <option value="">Aucun rôle</option>
+                  {roles.map((role) => (
+                    <option value={role.id} key={role.id}>
+                      {role.name}
+                    </option>
+                  ))}
                 </select>
               </Field>
               {(
@@ -927,9 +1182,22 @@ export default function App() {
           }}
         >
           <form onSubmit={saveItem}>
-            {itemCatalog.length === 0 && <p className="muted">Le catalogue est vide. Un administrateur doit d’abord créer des objets.</p>}
+            {itemCatalog.length === 0 && (
+              <p className="muted">
+                Le catalogue est vide. Un administrateur doit d’abord créer des objets.
+              </p>
+            )}
             <Field label="Objet du catalogue">
-              <select name="item_id" required defaultValue={editingItem?.item_id ?? ''}><option value="" disabled>Choisir un objet</option>{itemCatalog.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}</select>
+              <select name="item_id" required defaultValue={editingItem?.item_id ?? ''}>
+                <option value="" disabled>
+                  Choisir un objet
+                </option>
+                {itemCatalog.map((item) => (
+                  <option value={item.id} key={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
             </Field>
             <Field label="Quantité">
               <input
@@ -953,12 +1221,74 @@ export default function App() {
         </Modal>
       )}
       {catalogForm && (
-        <Modal title={`${editingCatalogId === null ? 'Créer' : 'Modifier'} ${catalogForm === 'item' ? 'un objet' : 'un rôle'}`} onClose={() => { setCatalogForm(null); setEditingCatalogId(null) }}>
+        <Modal
+          title={`${editingCatalogId === null ? 'Créer' : 'Modifier'} ${catalogForm === 'item' ? 'un objet' : 'un rôle'}`}
+          onClose={() => {
+            setCatalogForm(null)
+            setEditingCatalogId(null)
+          }}
+        >
           <form onSubmit={saveCatalog}>
-            <Field label="Nom"><input name="name" required maxLength={80} defaultValue={catalogForm === 'item' ? itemCatalog.find(x => x.id === editingCatalogId)?.name : roles.find(x => x.id === editingCatalogId)?.name} /></Field>
-            <Field label="Description"><textarea name="description" rows={3} defaultValue={catalogForm === 'item' ? itemCatalog.find(x => x.id === editingCatalogId)?.description : roles.find(x => x.id === editingCatalogId)?.description} /></Field>
-            {catalogForm === 'role' && <div className="form-grid">{([['hp','PV actuels'],['max_hp','PV maximum'],['strength','Force'],['dexterity','Dextérité'],['intelligence','Intelligence'],['defense','Défense']] as const).map(([name,label]) => <Field label={label} key={name}><input name={name} type="number" min="0" max="9999" required defaultValue={roles.find(x => x.id === editingCatalogId)?.[name] ?? 10} /></Field>)}</div>}
-            <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setCatalogForm(null)}>Annuler</button><button className="primary-button"><Save size={15}/> Enregistrer</button></div>
+            <Field label="Nom">
+              <input
+                name="name"
+                required
+                maxLength={80}
+                defaultValue={
+                  catalogForm === 'item'
+                    ? itemCatalog.find((x) => x.id === editingCatalogId)?.name
+                    : roles.find((x) => x.id === editingCatalogId)?.name
+                }
+              />
+            </Field>
+            <Field label="Description">
+              <textarea
+                name="description"
+                rows={3}
+                defaultValue={
+                  catalogForm === 'item'
+                    ? itemCatalog.find((x) => x.id === editingCatalogId)?.description
+                    : roles.find((x) => x.id === editingCatalogId)?.description
+                }
+              />
+            </Field>
+            {catalogForm === 'role' && (
+              <div className="form-grid">
+                {(
+                  [
+                    ['hp', 'PV actuels'],
+                    ['max_hp', 'PV maximum'],
+                    ['strength', 'Force'],
+                    ['dexterity', 'Dextérité'],
+                    ['intelligence', 'Intelligence'],
+                    ['defense', 'Défense'],
+                  ] as const
+                ).map(([name, label]) => (
+                  <Field label={label} key={name}>
+                    <input
+                      name={name}
+                      type="number"
+                      min="0"
+                      max="9999"
+                      required
+                      defaultValue={roles.find((x) => x.id === editingCatalogId)?.[name] ?? 10}
+                    />
+                  </Field>
+                ))}
+              </div>
+            )}
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => setCatalogForm(null)}
+              >
+                Annuler
+              </button>
+              <button className="primary-button">
+                <Save size={15} /> Enregistrer
+              </button>
+            </div>
           </form>
         </Modal>
       )}

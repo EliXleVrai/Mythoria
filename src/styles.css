@@ -1230,7 +1230,6 @@ h2,
   }
 }
 
-
 /* Mythoria V2 */
 .field select {
   width: 100%;
@@ -1260,7 +1259,9 @@ h2,
 }
 .role-card h2 {
   margin: 18px 0 8px;
-  font: 600 25px 'Playfair Display', serif;
+  font:
+    600 25px 'Playfair Display',
+    serif;
   color: #e1c18a;
 }
 .role-card > .muted {
