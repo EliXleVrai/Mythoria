@@ -61,7 +61,7 @@ type Item = {
   character_id: string
   item_id: number
   quantity: number
-  item_catalog?: CatalogItem
+  item_catalog?: CatalogItem[] | null
 }
 type Profile = {
   id: string
@@ -140,8 +140,9 @@ export default function App() {
   }, [user])
 
   useEffect(() => {
-    if (!user || !supabase) return
-    const channel = supabase.channel('mythoria-live-updates')
+    const client = supabase
+    if (!user || !client) return
+    const channel = client.channel('mythoria-live-updates')
     ;[
       'campaigns',
       'characters',
@@ -156,7 +157,7 @@ export default function App() {
     })
     channel.subscribe()
     return () => {
-      void supabase.removeChannel(channel)
+      void client.removeChannel(channel)
     }
   }, [user])
 
@@ -316,26 +317,36 @@ export default function App() {
   async function saveCatalog(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!supabase || !isAdmin || !catalogForm) return
-    const f = new FormData(e.currentTarget)
-    const table = catalogForm === 'item' ? 'item_catalog' : 'role_catalog'
-    const payload =
-      catalogForm === 'item'
-        ? { name: String(f.get('name')).trim(), description: String(f.get('description')).trim() }
-        : {
-            name: String(f.get('name')).trim(),
-            description: String(f.get('description')).trim(),
-            hp: Number(f.get('hp')),
-            max_hp: Number(f.get('max_hp')),
-            strength: Number(f.get('strength')),
-            dexterity: Number(f.get('dexterity')),
-            intelligence: Number(f.get('intelligence')),
-            defense: Number(f.get('defense')),
-          }
-    const result =
-      editingCatalogId === null
-        ? await supabase.from(table).insert(payload)
-        : await supabase.from(table).update(payload).eq('id', editingCatalogId)
-    if (result.error) return flash(result.error.message)
+
+    const formData = new FormData(e.currentTarget)
+    const name = String(formData.get('name')).trim()
+    const description = String(formData.get('description')).trim()
+
+    if (catalogForm === 'item') {
+      const payload = { name, description }
+      const result =
+        editingCatalogId === null
+          ? await supabase.from('item_catalog').insert(payload)
+          : await supabase.from('item_catalog').update(payload).eq('id', editingCatalogId)
+      if (result.error) return flash(result.error.message)
+    } else {
+      const payload = {
+        name,
+        description,
+        hp: Number(formData.get('hp')),
+        max_hp: Number(formData.get('max_hp')),
+        strength: Number(formData.get('strength')),
+        dexterity: Number(formData.get('dexterity')),
+        intelligence: Number(formData.get('intelligence')),
+        defense: Number(formData.get('defense')),
+      }
+      const result =
+        editingCatalogId === null
+          ? await supabase.from('role_catalog').insert(payload)
+          : await supabase.from('role_catalog').update(payload).eq('id', editingCatalogId)
+      if (result.error) return flash(result.error.message)
+    }
+
     setCatalogForm(null)
     setEditingCatalogId(null)
     await loadData(false)
@@ -732,10 +743,10 @@ export default function App() {
                                   </div>
                                   <div className="item-copy">
                                     <strong>
-                                      {item.item_catalog?.name ?? `Objet #${item.item_id}`}
+                                      {item.item_catalog?.[0]?.name ?? `Objet #${item.item_id}`}
                                     </strong>
                                     <span>
-                                      {item.item_catalog?.description || 'Sans description'}
+                                      {item.item_catalog?.[0]?.description || 'Sans description'}
                                     </span>
                                   </div>
                                   <span className="item-quantity">×{item.quantity}</span>
