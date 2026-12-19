@@ -149,6 +149,8 @@ export default function App() {
     setProfile(p.data)
     setCampaigns(c.data ?? [])
     setCharacters(ch.data ?? [])
+    setSelectedCharacter((current) => current ? (ch.data ?? []).find((character) => character.id === current.id) ?? null : null)
+    setSelectedCampaign((current) => current ? (c.data ?? []).find((campaign) => campaign.id === current.id) ?? null : null)
     setItems((it.data ?? []) as Item[])
     setItemCatalog(catalog.data ?? [])
     setRoles(roleData.data ?? [])
@@ -627,8 +629,8 @@ export default function App() {
                                     <Package size={16} />
                                   </div>
                                   <div className="item-copy">
-                                    <strong>{item.name}</strong>
-                                    <span>{item.description || 'Sans description'}</span>
+                                    <strong>{item.item_catalog?.name ?? `Objet #${item.item_id}`}</strong>
+                                    <span>{item.item_catalog?.description || 'Sans description'}</span>
                                   </div>
                                   <span className="item-quantity">×{item.quantity}</span>
                                   <button
@@ -867,7 +869,14 @@ export default function App() {
             </Field>
             <div className="form-grid">
               <Field label="Rôle / archétype">
-                <select name="role_id" defaultValue={editingCharacter?.role_id ?? ''}>
+                <select name="role_id" defaultValue={editingCharacter?.role_id ?? ''} onChange={(e) => {
+                  const role = roles.find((entry) => entry.id === Number(e.currentTarget.value))
+                  if (!role || !e.currentTarget.form) return
+                  ;(['hp','max_hp','strength','dexterity','intelligence','defense'] as const).forEach((key) => {
+                    const field = e.currentTarget.form?.elements.namedItem(key) as HTMLInputElement | null
+                    if (field) field.value = String(role[key])
+                  })
+                }}>
                   <option value="">Aucun rôle</option>{roles.map((role) => <option value={role.id} key={role.id}>{role.name}</option>)}
                 </select>
               </Field>
