@@ -1276,3 +1276,10 @@ h2,
 .role-card .stat-box strong {
   font-size: 18px;
 }
+
+.character-role {
+  margin-top: 6px;
+  color: var(--gold2);
+  font-size: 10px;
+  letter-spacing: 0.8px;
+}
