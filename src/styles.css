@@ -1229,3 +1229,49 @@ h2,
     gap: 5px;
   }
 }
+
+
+/* Mythoria V2 */
+.field select {
+  width: 100%;
+  border: 1px solid #414036;
+  background: #11110f;
+  color: #eeeae1;
+  padding: 11px 12px;
+  border-radius: 2px;
+  font-size: 11px;
+}
+.field input[type='file'] {
+  padding: 9px;
+  color: #aaa496;
+}
+.field input[type='file']::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 10px;
+  border: 1px solid #665638;
+  background: #29251d;
+  color: #e1c18a;
+  cursor: pointer;
+}
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.role-card h2 {
+  margin: 18px 0 8px;
+  font: 600 25px 'Playfair Display', serif;
+  color: #e1c18a;
+}
+.role-card > .muted {
+  min-height: 38px;
+  font-size: 11px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.role-card .stat-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.role-card .stat-box strong {
+  font-size: 18px;
+}
