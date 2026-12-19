@@ -1,4 +1,0 @@
-'use client';
-import { createClient } from '@/lib/supabase/client';
-import { useState } from 'react';
-export default function Login(){const [error,setError]=useState('');const [loading,setLoading]=useState(false);async function signIn(){setLoading(true);setError('');const supabase=createClient();const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:`${window.location.origin}/auth/callback`}});if(error){setError(error.message);setLoading(false)}}return <main className="shell" style={{maxWidth:480,paddingTop:100}}><div className="panel stack"><div className="brand">CHRONIQUES</div><h1 className="title">Ton espace de jeu</h1><p className="muted">Connecte-toi pour retrouver tes campagnes et tes personnages.</p><button className="button primary" onClick={signIn} disabled={loading}>{loading?'Redirection…':'Continuer avec Google'}</button>{error&&<p className="notice">{error}</p>}</div></main>}
