@@ -13,7 +13,10 @@ Application privée de jeu de rôle sur table : connexion Google, campagnes, fic
 ```bash
 npm install
 cp .env.example .env.local
+# Sous Windows PowerShell : Copy-Item .env.example .env.local
 ```
+
+Le fichier `.env.local` est créé sur ton ordinateur à partir du modèle `.env.example`. Il ne doit pas être envoyé sur GitHub : il est ignoré par `.gitignore`.
 
 Renseigne ensuite les deux variables dans `.env.local` :
 
