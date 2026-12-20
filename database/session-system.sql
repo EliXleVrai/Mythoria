@@ -122,9 +122,11 @@ as $func$
           not c.is_hidden
           and exists (
             select 1
-            from public.game_room_players rp
-            join public.game_rooms r on r.id = rp.room_id
-            where rp.user_id = auth.uid()
+            from public.game_room_players mine
+            join public.game_room_players target on target.room_id = mine.room_id
+            join public.game_rooms r on r.id = mine.room_id
+            where mine.user_id = auth.uid()
+              and target.character_id = c.id
               and r.campaign_id = c.campaign_id
               and r.status = 'running'
           )
@@ -292,9 +294,12 @@ using (
   or (
     not is_hidden
     and exists (
-      select 1 from public.game_room_players rp
-      join public.game_rooms r on r.id = rp.room_id
-      where rp.user_id = auth.uid()
+      select 1
+      from public.game_room_players mine
+      join public.game_room_players target on target.room_id = mine.room_id
+      join public.game_rooms r on r.id = mine.room_id
+      where mine.user_id = auth.uid()
+        and target.character_id = characters.id
         and r.campaign_id = characters.campaign_id
         and r.status = 'running'
     )
