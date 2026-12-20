@@ -474,7 +474,7 @@ export default function App() {
     setShowCharacterForm(false)
     setEditingCharacter(null)
     await loadData(false)
-    flash(editingCharacter ? 'Personnage modifié par le maître du jeu.' : 'Personnage créé.')
+    flash(editingCharacter ? (adminEditing ? 'Personnage modifié par l’administration.' : 'Personnage modifié par le maître du jeu.') : 'Personnage créé.')
   }
   async function saveItem(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
