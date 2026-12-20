@@ -97,9 +97,9 @@ export default function App() {
 
   const isAdmin = profile?.role === 'admin'
   const isGameMaster = isAdmin && selectedRoom?.status === 'running'
-  const isRoomParticipant = !!selectedRoom && roomPlayers.some(
-    (entry) => entry.room_id === selectedRoom.id && entry.user_id === user?.id,
-  )
+  const isRoomParticipant =
+    !!selectedRoom &&
+    roomPlayers.some((entry) => entry.room_id === selectedRoom.id && entry.user_id === user?.id)
   const myCharacters = useMemo(
     () => characters.filter((c) => c.user_id === user?.id),
     [characters, user],
@@ -164,8 +164,7 @@ export default function App() {
   async function loadData(showLoader = true) {
     if (!supabase || !user) return
     if (showLoader) setLoading(true)
-    const [p, c, ch, it, catalog, roleData, lore, roomData, roomPlayerData] =
-      await Promise.all([
+    const [p, c, ch, it, catalog, roleData, lore, roomData, roomPlayerData] = await Promise.all([
       supabase
         .from('profiles')
         .select('id,role,display_name,avatar_url')
@@ -208,7 +207,9 @@ export default function App() {
     setRooms((roomData.data ?? []) as GameRoom[])
     setRoomPlayers((roomPlayerData.data ?? []) as GameRoomPlayer[])
     setSelectedRoom((current) =>
-      current ? ((roomData.data ?? []).find((room) => room.id === current.id) as GameRoom) ?? null : null,
+      current
+        ? (((roomData.data ?? []).find((room) => room.id === current.id) as GameRoom) ?? null)
+        : null,
     )
     setLoreBlocks((lore.data?.blocks ?? []) as LoreBlock[])
     if (showLoader) setLoading(false)
