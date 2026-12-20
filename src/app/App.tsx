@@ -647,6 +647,9 @@ export default function App() {
     setSelectedCampaign(campaign)
     setPage('character')
     setSelectedCharacter(campaignCharacter(campaign.id) ?? null)
+    setSelectedRoom(
+      rooms.find((room) => room.campaign_id === campaign.id && room.status !== 'finished') ?? null,
+    )
   }
   const openCharacter = (character: Character) => {
     setSelectedCharacter(character)
@@ -655,6 +658,19 @@ export default function App() {
   const activeItems = selectedCharacter
     ? items.filter((i) => i.character_id === selectedCharacter.id)
     : []
+  const campaignRooms = selectedCampaign
+    ? rooms.filter((room) => room.campaign_id === selectedCampaign.id)
+    : []
+  const sessionCharacters = selectedRoom
+    ? roomPlayers
+        .filter((entry) => entry.room_id === selectedRoom.id)
+        .map((entry) => characters.find((character) => character.id === entry.character_id))
+        .filter((character): character is Character => !!character)
+    : []
+  const canAccessSession =
+    !!selectedRoom &&
+    selectedRoom.status === 'running' &&
+    (isAdmin || isRoomParticipant)
 
   return (
     <div className="app-shell">
@@ -726,7 +742,9 @@ export default function App() {
                     ? 'RÔLES'
                     : page === 'lore'
                       ? 'LORE'
-                      : 'MES CAMPAGNES'}
+                      : page === 'session'
+                        ? 'SESSION EN COURS'
+                        : 'MES CAMPAGNES'}
             </span>
           </div>
           <div className="top-user">
@@ -855,6 +873,95 @@ export default function App() {
                     <h1>{selectedCampaign.name}</h1>
                     <p>{selectedCampaign.description}</p>
                   </div>
+                  <section className="room-panel">
+                    <div className="room-panel-heading">
+                      <div>
+                        <p className="eyebrow">ESPACE DE PARTIE</p>
+                        <h2>Salles de jeu</h2>
+                        <p className="muted">
+                          Rejoins une salle ouverte ou consulte les sessions de cette campagne.
+                        </p>
+                      </div>
+                      {isAdmin && !campaignRooms.some((room) => room.status !== 'finished') && (
+                        <button className="primary-button" onClick={() => void createRoom(selectedCampaign)}>
+                          <Plus size={15} /> Créer une salle
+                        </button>
+                      )}
+                    </div>
+                    {campaignRooms.length === 0 ? (
+                      <p className="room-empty">Aucune salle n’a été créée pour cette campagne.</p>
+                    ) : (
+                      <div className="room-list">
+                        {campaignRooms.map((room) => {
+                          const joined = roomPlayers.some(
+                            (entry) => entry.room_id === room.id && entry.user_id === user.id,
+                          )
+                          const participantCount = roomPlayers.filter(
+                            (entry) => entry.room_id === room.id,
+                          ).length
+                          return (
+                            <div className="room-row" key={room.id}>
+                              <div className="room-status-icon">
+                                {room.status === 'open' ? (
+                                  <DoorOpen size={18} />
+                                ) : room.status === 'running' ? (
+                                  <Play size={18} />
+                                ) : (
+                                  <Lock size={18} />
+                                )}
+                              </div>
+                              <div className="room-row-copy">
+                                <strong>
+                                  {room.status === 'open'
+                                    ? 'Salle ouverte'
+                                    : room.status === 'running'
+                                      ? 'Session en cours'
+                                      : 'Session terminée'}
+                                </strong>
+                                <span>
+                                  {participantCount} joueur(s) inscrit(s)
+                                  {room.status === 'open'
+                                    ? ' · En attente du maître du jeu'
+                                    : room.status === 'running'
+                                      ? ' · La salle est fermée aux inscriptions'
+                                      : ''}
+                                </span>
+                              </div>
+                              {room.status === 'open' && isAdmin && (
+                                <button className="primary-button" onClick={() => void startRoom(room)}>
+                                  <Play size={14} /> Lancer
+                                </button>
+                              )}
+                              {room.status === 'open' && !isAdmin && (
+                                joined ? (
+                                  <span className="room-waiting">Inscrit</span>
+                                ) : (
+                                  <button
+                                    className="primary-button"
+                                    disabled={!selectedCharacter}
+                                    onClick={() => void joinRoom(room)}
+                                  >
+                                    <Users size={14} /> Rejoindre
+                                  </button>
+                                )
+                              )}
+                              {room.status === 'running' && (isAdmin || joined) && (
+                                <button className="primary-button" onClick={() => enterSession(room)}>
+                                  <DoorOpen size={14} /> Entrer
+                                </button>
+                              )}
+                              {room.status === 'running' && !isAdmin && !joined && (
+                                <span className="room-waiting"><Lock size={13} /> Fermée</span>
+                              )}
+                              {room.status === 'finished' && (
+                                <span className="room-waiting">Terminée</span>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </section>
                   {selectedCharacter ? (
                     <>
                       <div className="character-title">
@@ -1011,6 +1118,190 @@ export default function App() {
                       </button>
                       <p className="tiny muted">Un seul personnage est autorisé par campagne.</p>
                     </div>
+                  )}
+                </>
+              )}
+              {page === 'session' && selectedRoom && selectedCampaign && (
+                <>
+                  <button
+                    className="back-button"
+                    onClick={() => setPage('character')}
+                  >
+                    <ArrowLeft size={15} /> Retour à la campagne
+                  </button>
+                  <div className="page-heading session-heading">
+                    <div>
+                      <p className="eyebrow">MAÎTRE DU JEU • {selectedCampaign.name}</p>
+                      <h1>
+                        Session en cours<span className="gold-dot">.</span>
+                      </h1>
+                      <p className="muted">
+                        {isGameMaster
+                          ? 'Tu contrôles les personnages et les inventaires de cette campagne.'
+                          : 'Les fiches et inventaires des participants sont partagés avec la table.'}
+                      </p>
+                    </div>
+                    {isGameMaster && (
+                      <button
+                        className="secondary-button danger"
+                        onClick={() => void finishRoom(selectedRoom)}
+                      >
+                        Terminer la session
+                      </button>
+                    )}
+                  </div>
+                  {!canAccessSession ? (
+                    <div className="empty-state">
+                      <Lock size={25} />
+                      <h3>Cette session ne t’est pas accessible.</h3>
+                      <p>Il faut avoir rejoint la salle avant son lancement.</p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="session-roster-heading">
+                        <div>
+                          <h2>Groupe de la session</h2>
+                          <p className="muted">
+                            {sessionCharacters.length} personnage(s) dans la salle
+                          </p>
+                        </div>
+                        {isGameMaster && <span className="gm-indicator"><Crown size={14} /> Maître du jeu</span>}
+                      </div>
+                      {sessionCharacters.length === 0 ? (
+                        <div className="empty-state">
+                          <Users size={25} />
+                          <h3>Aucun participant trouvé.</h3>
+                          <p>Les joueurs doivent rejoindre la salle avant son lancement.</p>
+                        </div>
+                      ) : (
+                        <div className="session-character-grid">
+                          {sessionCharacters.map((character) => {
+                            const characterItems = items.filter(
+                              (item) => item.character_id === character.id,
+                            )
+                            const roleName =
+                              roles.find((role) => role.id === character.role_id)?.name ?? 'Classe inconnue'
+                            const characterName =
+                              [character.last_name, character.first_name].filter(Boolean).join(' ') ||
+                              character.name
+                            return (
+                              <article className="session-character-card" key={character.id}>
+                                <div className="session-character-head">
+                                  <div>
+                                    <p className="eyebrow">{roleName}</p>
+                                    <h3>{characterName}</h3>
+                                    <span className="muted">
+                                      {character.user_id === user.id ? 'Ton personnage' : 'Membre du groupe'}
+                                    </span>
+                                  </div>
+                                  {isGameMaster && (
+                                    <div className="session-character-actions">
+                                      <button
+                                        className="tiny-action"
+                                        title="Modifier la fiche"
+                                        onClick={() => editSessionCharacter(character)}
+                                      >
+                                        <Pencil size={15} />
+                                      </button>
+                                      <button
+                                        className="tiny-action"
+                                        title={character.is_hidden ? 'Rendre visible' : 'Cacher aux joueurs'}
+                                        onClick={() => void toggleCharacterHidden(character)}
+                                      >
+                                        {character.is_hidden ? <Eye size={15} /> : <EyeOff size={15} />}
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                                <p className="session-description">
+                                  {character.description || 'Aucune histoire renseignée.'}
+                                </p>
+                                <div className="session-progression">
+                                  <span>NIVEAU <strong>{character.level}</strong></span>
+                                  <span>EXPÉRIENCE <strong>{character.experience}</strong></span>
+                                  {character.is_hidden && isGameMaster && <span className="hidden-note"><EyeOff size={12} /> Cachée aux joueurs</span>}
+                                </div>
+                                <div className="hp-block">
+                                  <div className="hp-label">
+                                    <span>POINTS DE VIE</span>
+                                    <strong>{character.hp} / {character.max_hp}</strong>
+                                  </div>
+                                  <div className="hp-track">
+                                    <div
+                                      style={{
+                                        width: `${Math.min(100, Math.max(0, (character.hp / Math.max(1, character.max_hp)) * 100))}%`,
+                                      }}
+                                    />
+                                  </div>
+                                </div>
+                                <div className="stat-grid">
+                                  {[
+                                    ['FORCE', character.strength],
+                                    ['AGILITÉ', character.agility],
+                                    ['DEXTÉRITÉ', character.dexterity],
+                                    ['RÉSISTANCE', character.resistance],
+                                    ['CHARISME', character.charisma],
+                                  ].map(([label, value]) => (
+                                    <div className="stat-box" key={label}>
+                                      <span>{label}</span>
+                                      <strong>{value}</strong>
+                                    </div>
+                                  ))}
+                                </div>
+                                <div className="session-inventory">
+                                  <div className="inventory-heading">
+                                    <div className="card-kicker"><Package size={14} /> INVENTAIRE</div>
+                                    {isGameMaster && (
+                                      <button
+                                        className="icon-button"
+                                        title="Ajouter un objet"
+                                        onClick={() => manageSessionInventory(character)}
+                                      >
+                                        <Plus size={16} />
+                                      </button>
+                                    )}
+                                  </div>
+                                  {characterItems.length ? (
+                                    <div className="item-list">
+                                      {characterItems.map((item) => (
+                                        <div className="item-row" key={item.id}>
+                                          <div className="item-glyph"><Package size={15} /></div>
+                                          <div className="item-copy">
+                                            <strong>{item.item_catalog?.[0]?.name ?? `Objet #${item.item_id}`}</strong>
+                                            <span>{item.item_catalog?.[0]?.description || 'Sans description'}</span>
+                                          </div>
+                                          <span className="item-quantity">×{item.quantity}</span>
+                                          {isGameMaster && (
+                                            <>
+                                              <button
+                                                className="tiny-action"
+                                                title="Modifier la quantité"
+                                                onClick={() => manageSessionInventory(character, item)}
+                                              >
+                                                <Pencil size={13} />
+                                              </button>
+                                              <button
+                                                className="tiny-action"
+                                                title="Retirer l’objet"
+                                                onClick={() => void deleteItem(item.id)}
+                                              >
+                                                <Trash2 size={13} />
+                                              </button>
+                                            </>
+                                          )}
+                                        </div>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    <div className="inventory-empty">Inventaire vide.</div>
+                                  )}
+                                </div>
+                              </article>
+                            )
+                          })}
+                        </div>
+                      )}
+                    </>
                   )}
                 </>
               )}
