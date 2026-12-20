@@ -3138,3 +3138,36 @@ body::before {
 .nav-link.active {
   border-color: rgba(211, 170, 91, 0.72) !important;
 }
+
+
+/* Contours dorés des espaces de navigation Archétypes et Lore. */
+.nav-link {
+  border: 1px solid rgba(195, 153, 79, 0.22) !important;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.nav-link:hover,
+.nav-link.active {
+  border-color: rgba(226, 189, 115, 0.78) !important;
+  box-shadow: inset 0 0 0 1px rgba(226, 189, 115, 0.12), 0 0 10px rgba(190, 145, 65, 0.09) !important;
+}
+.role-grid .role-card {
+  outline: 1px solid rgba(211, 170, 91, 0.18);
+  outline-offset: 2px;
+}
+.lore-document {
+  border: 1px solid rgba(211, 170, 91, 0.76) !important;
+  box-shadow: inset 0 0 0 1px rgba(211, 170, 91, 0.12), 0 0 18px rgba(190, 145, 65, 0.10) !important;
+}
+.lore-add-toolbar {
+  border: 1px solid rgba(195, 153, 79, 0.68) !important;
+  border-radius: 8px;
+}
+.lore-block {
+  border: 1px solid rgba(195, 153, 79, 0.34);
+  border-radius: 8px;
+  padding: 14px;
+}
+.lore-block:focus-within {
+  border-color: rgba(226, 189, 115, 0.78);
+  box-shadow: 0 0 14px rgba(190, 145, 65, 0.10);
+}
