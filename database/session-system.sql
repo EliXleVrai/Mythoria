@@ -326,6 +326,11 @@ using (
   )
 );
 
+drop policy if exists "Mythoria users create own characters" on public.characters;
+create policy "Mythoria users create own characters"
+on public.characters for insert to authenticated
+with check (user_id = auth.uid());
+
 drop policy if exists "Mythoria GM updates campaign characters" on public.characters;
 create policy "Mythoria GM updates campaign characters"
 on public.characters for update to authenticated
