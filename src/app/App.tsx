@@ -21,11 +21,26 @@ import {
   Save,
   Image as ImageIcon,
   Heading,
+  Eye,
+  EyeOff,
+  Play,
+  Users,
+  DoorOpen,
+  Lock,
 } from 'lucide-react'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { Field, GoogleIcon, Modal } from '../components/ui'
-import type { Campaign, Character, CatalogItem, Role, Item, Profile } from '../types'
+import type {
+  Campaign,
+  Character,
+  CatalogItem,
+  Role,
+  Item,
+  Profile,
+  GameRoom,
+  GameRoomPlayer,
+} from '../types'
 
 type LoreBlock = {
   id: string
@@ -56,13 +71,16 @@ export default function App() {
   const [items, setItems] = useState<Item[]>([])
   const [itemCatalog, setItemCatalog] = useState<CatalogItem[]>([])
   const [roles, setRoles] = useState<Role[]>([])
+  const [rooms, setRooms] = useState<GameRoom[]>([])
+  const [roomPlayers, setRoomPlayers] = useState<GameRoomPlayer[]>([])
+  const [selectedRoom, setSelectedRoom] = useState<GameRoom | null>(null)
   const [catalogForm, setCatalogForm] = useState<'item' | 'role' | null>(null)
   const [editingCatalogId, setEditingCatalogId] = useState<number | null>(null)
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null)
   const [selectedCharacter, setSelectedCharacter] = useState<Character | null>(null)
-  const [page, setPage] = useState<'campaigns' | 'character' | 'admin' | 'roles' | 'lore'>(
-    'campaigns',
-  )
+  const [page, setPage] = useState<
+    'campaigns' | 'character' | 'admin' | 'roles' | 'lore' | 'session'
+  >('campaigns')
   const [loading, setLoading] = useState(true)
   const [notice, setNotice] = useState('')
   const [showCampaignForm, setShowCampaignForm] = useState(false)
@@ -78,6 +96,10 @@ export default function App() {
   const [loreSaving, setLoreSaving] = useState(false)
 
   const isAdmin = profile?.role === 'admin'
+  const isGameMaster = isAdmin && selectedRoom?.status === 'running'
+  const isRoomParticipant = !!selectedRoom && roomPlayers.some(
+    (entry) => entry.room_id === selectedRoom.id && entry.user_id === user?.id,
+  )
   const myCharacters = useMemo(
     () => characters.filter((c) => c.user_id === user?.id),
     [characters, user],
@@ -105,6 +127,9 @@ export default function App() {
       setItems([])
       setItemCatalog([])
       setRoles([])
+      setRooms([])
+      setRoomPlayers([])
+      setSelectedRoom(null)
       setLoading(false)
       return
     }
@@ -123,6 +148,8 @@ export default function App() {
       'role_catalog',
       'profiles',
       'lore_pages',
+      'game_rooms',
+      'game_room_players',
     ].forEach((table) => {
       channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => {
         void loadData(false)
@@ -137,7 +164,8 @@ export default function App() {
   async function loadData(showLoader = true) {
     if (!supabase || !user) return
     if (showLoader) setLoading(true)
-    const [p, c, ch, it, catalog, roleData, lore] = await Promise.all([
+    const [p, c, ch, it, catalog, roleData, lore, roomData, roomPlayerData] =
+      await Promise.all([
       supabase
         .from('profiles')
         .select('id,role,display_name,avatar_url')
@@ -151,9 +179,19 @@ export default function App() {
       supabase.from('item_catalog').select('id,name,description').order('name'),
       supabase.from('role_catalog').select('*').order('name'),
       supabase.from('lore_pages').select('blocks').eq('id', 1).maybeSingle(),
+      supabase.from('game_rooms').select('*').order('created_at', { ascending: false }),
+      supabase.from('game_room_players').select('*'),
     ])
     const error =
-      p.error || c.error || ch.error || it.error || catalog.error || roleData.error || lore.error
+      p.error ||
+      c.error ||
+      ch.error ||
+      it.error ||
+      catalog.error ||
+      roleData.error ||
+      lore.error ||
+      roomData.error ||
+      roomPlayerData.error
     if (error) flash(error.message)
     setProfile(p.data)
     setCampaigns(c.data ?? [])
@@ -167,6 +205,11 @@ export default function App() {
     setItems((it.data ?? []) as Item[])
     setItemCatalog(catalog.data ?? [])
     setRoles(roleData.data ?? [])
+    setRooms((roomData.data ?? []) as GameRoom[])
+    setRoomPlayers((roomPlayerData.data ?? []) as GameRoomPlayer[])
+    setSelectedRoom((current) =>
+      current ? ((roomData.data ?? []).find((room) => room.id === current.id) as GameRoom) ?? null : null,
+    )
     setLoreBlocks((lore.data?.blocks ?? []) as LoreBlock[])
     if (showLoader) setLoading(false)
   }
