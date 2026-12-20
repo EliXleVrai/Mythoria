@@ -2802,3 +2802,155 @@ body::before {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* Refonte générale : surfaces bleu nuit et textes clairs sur tout Mythoria. */
+:root {
+  color-scheme: dark;
+  color: #edf3ff;
+  background: #0b1427;
+  --bg: #0b1427;
+  --panel: #142442;
+  --panel2: #1b2f50;
+  --line: #405982;
+  --muted: #bdcbe3;
+  --gold: #a9c5ff;
+  --gold2: #d3e2ff;
+  --white: #f2f6ff;
+}
+body,
+#root {
+  background: #0b1427 !important;
+  color: #edf3ff !important;
+}
+.app-shell,
+.setup-screen,
+.login-screen {
+  color: #edf3ff !important;
+  background-color: #0b1427 !important;
+}
+.app-shell :is(h1,h2,h3,h4,h5,p,label,small,li,dt,dd,th,td),
+.setup-screen :is(h1,h2,h3,p,label,small),
+.login-screen :is(h1,h2,h3,p,label,small) {
+  color: #edf3ff;
+}
+.app-shell :is(.muted,.tiny,.loading-state,.campaign-info p,.admin-section-head p),
+.setup-screen .muted,
+.login-screen .muted {
+  color: #bdcbe3 !important;
+}
+.app-shell :is(
+  .main-content,
+  .page-content,
+  .campaign-card,
+  .sheet-card,
+  .inventory-card,
+  .admin-table,
+  .admin-stats > div,
+  .create-character,
+  .empty-state,
+  .setup-card,
+  .modal,
+  .toast,
+  .room-panel,
+  .session-character-card,
+  .lore-document,
+  .lore-add-toolbar,
+  .lore-block-tools button,
+  .lore-image-placeholder,
+  .table-thumb,
+  .stat-box,
+  .roll-summary,
+  .roll-field,
+  .roll-status,
+  .card-roll-panel,
+  .campaign-hero,
+  .campaign-cover
+) {
+  background-color: #172b4b !important;
+  border-color: #405982 !important;
+  color: #edf3ff !important;
+}
+.app-shell :is(.campaign-card,.sheet-card,.inventory-card,.admin-table,.modal,.room-panel,.session-character-card,.lore-document,.card-roll-panel) {
+  box-shadow: 0 12px 32px rgba(2, 8, 22, 0.22);
+}
+.app-shell :is(.sidebar,.login-panel,.setup-screen) {
+  background: #101e36 !important;
+  border-color: #354d77 !important;
+  color: #edf3ff !important;
+}
+.app-shell :is(.nav-link,.nav-link span,.sidebar-brand,.profile-name,.profile-email,.sidebar-footer,.campaign-info h3,.sheet-card h2,.role-card h2,.admin-row,.admin-row strong,.admin-row span) {
+  color: #e4edff !important;
+}
+.app-shell :is(.nav-link:hover,.nav-link.active) {
+  background: #263f66 !important;
+  color: #ffffff !important;
+}
+.app-shell :is(input,textarea,select,.field input,.field textarea,.field select,.roll-field input,.roll-field select,.lore-heading-input,.lore-text-input,.lore-caption-input,.lore-image-settings select) {
+  background: #0f203b !important;
+  color: #f1f5ff !important;
+  border-color: #49638e !important;
+  caret-color: #ffffff;
+}
+.app-shell :is(input,textarea,select)::placeholder {
+  color: #9fb2d2 !important;
+  opacity: 1;
+}
+.app-shell select option {
+  background: #142442;
+  color: #edf3ff;
+}
+.app-shell :is(.secondary-button,.icon-button,.tiny-action,.lore-upload-label,.lore-block-tools button) {
+  background: #263d61 !important;
+  color: #e6efff !important;
+  border-color: #49638e !important;
+}
+.app-shell :is(.secondary-button:hover,.icon-button:hover,.tiny-action:hover,.lore-upload-label:hover) {
+  background: #34517d !important;
+  color: #ffffff !important;
+}
+.app-shell .primary-button,
+.login-screen .google-button {
+  background: linear-gradient(135deg, #42669e, #29466f) !important;
+  color: #ffffff !important;
+  border-color: #6b8fc5 !important;
+}
+.app-shell .primary-button:hover,
+.login-screen .google-button:hover {
+  background: linear-gradient(135deg, #527bb8, #355985) !important;
+}
+.app-shell :is(.stat-box span,.character-progression,.session-progression,.admin-stats span,.lore-image-settings label,.lore-image-settings span,.field label,.roll-field span) {
+  color: #bdcbe3 !important;
+}
+.app-shell :is(.stat-box strong,.character-progression strong,.session-progression strong,.admin-stats strong) {
+  color: #d8e5ff !important;
+}
+.app-shell .hp-track {
+  background: #0c1930 !important;
+}
+.app-shell :is(.modal-actions,.session-inventory,.inventory-heading,.admin-row) {
+  border-color: #405982 !important;
+}
+.app-shell :is(.campaign-cover,.cover-symbol,.heading-icon,.empty-icon,.room-status-icon) {
+  background: linear-gradient(145deg, #263d65, #172b4b) !important;
+  color: #d7e5ff !important;
+  border-color: #49638e !important;
+}
+.app-shell :is(.lore-heading h2,.lore-paragraph,.lore-caption,.lore-image-placeholder) {
+  color: #edf3ff !important;
+}
+.app-shell .toast {
+  background: #1b3154 !important;
+  color: #f1f5ff !important;
+}
+.app-shell :is(.success,.critical-success) {
+  color: #9be0b2 !important;
+}
+.app-shell :is(.error,.critical-failure) {
+  color: #ffaaaa !important;
+}
+@media (max-width: 720px) {
+  .app-shell :is(.sidebar,.main-content) {
+    background-color: #101e36 !important;
+  }
+}
