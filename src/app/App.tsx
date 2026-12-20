@@ -172,14 +172,49 @@ export default function App() {
       'lore_pages',
       'game_rooms',
       'game_room_players',
-      'game_rolls',
-      'game_roll_cards',
     ].forEach((table) => {
       channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => {
         void loadData(false)
       })
     })
-    channel.subscribe()
+    channel.on('postgres_changes', { event: '*', schema: 'public', table: 'game_rolls' }, (payload) => {
+      if (payload.eventType === 'DELETE') {
+        const deleted = payload.old as Partial<GameRoll>
+        setGameRolls((current) => current.filter((roll) => roll.id !== deleted.id))
+        return
+      }
+      const updated = payload.new as GameRoll
+      if (!updated?.id) return
+      setGameRolls((current) =>
+        [updated, ...current.filter((roll) => roll.id !== updated.id)].slice(0, 30),
+      )
+    })
+    channel.on('postgres_changes', { event: '*', schema: 'public', table: 'game_roll_cards' }, (payload) => {
+      if (payload.eventType === 'DELETE') {
+        const deleted = payload.old as Partial<GameRollCard>
+        setRevealedRollCards((current) =>
+          current.filter(
+            (card) =>
+              card.roll_id !== deleted.roll_id || card.card_index !== deleted.card_index,
+          ),
+        )
+        return
+      }
+      const updated = payload.new as GameRollCard
+      if (!updated?.roll_id || !updated.revealed_at) return
+      setRevealedRollCards((current) => [
+        updated,
+        ...current.filter(
+          (card) =>
+            card.roll_id !== updated.roll_id || card.card_index !== updated.card_index,
+        ),
+      ])
+    })
+    channel.subscribe((status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        console.warn('Mythoria Realtime indisponible :', status)
+      }
+    })
     return () => {
       void client.removeChannel(channel)
     }
@@ -637,7 +672,28 @@ export default function App() {
       p_card_index: cardIndex,
     })
     if (error) return flash(error.message)
-    await loadData(false)
+    const [rollResult, cardResult] = await Promise.all([
+      supabase.from('game_rolls').select('*').eq('id', currentRoll.id).single(),
+      supabase
+        .from('game_roll_cards')
+        .select('roll_id,card_index,card_number,revealed_at')
+        .eq('roll_id', currentRoll.id)
+        .not('revealed_at', 'is', null),
+    ])
+    if (rollResult.data) {
+      const updatedRoll = rollResult.data as GameRoll
+      setGameRolls((current) => [
+        updatedRoll,
+        ...current.filter((roll) => roll.id !== updatedRoll.id),
+      ])
+    }
+    if (cardResult.data) {
+      const updatedCards = cardResult.data as GameRollCard[]
+      setRevealedRollCards((current) => [
+        ...current.filter((card) => card.roll_id !== currentRoll.id),
+        ...updatedCards,
+      ])
+    }
   }
 
   async function toggleCharacterHidden(character: Character) {
