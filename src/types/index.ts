@@ -74,3 +74,30 @@ export type GameRoomPlayer = {
   character_id: string
   joined_at: string
 }
+
+
+export type GameRoll = {
+  id: string
+  room_id: string
+  created_by: string
+  target_character_id: string
+  target_user_id: string
+  stat_key: 'strength' | 'agility' | 'dexterity' | 'resistance' | 'charisma'
+  stat_label: string
+  stat_value: number
+  modifier: number
+  threshold: number
+  status: 'pending' | 'resolved' | 'cancelled'
+  selected_card_index: number | null
+  result_number: number | null
+  outcome: 'critical_success' | 'success' | 'failure' | 'critical_failure' | null
+  created_at: string
+  drawn_at: string | null
+}
+
+export type GameRollCard = {
+  roll_id: string
+  card_index: number
+  card_number: number
+  revealed_at: string
+}
