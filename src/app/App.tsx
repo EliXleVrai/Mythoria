@@ -979,23 +979,9 @@ export default function App() {
                             </p>
                           )}
                         </div>
-                        <div className="actions">
-                          <button
-                            className="secondary-button"
-                            onClick={() => {
-                              setEditingCharacter(selectedCharacter)
-                              setShowCharacterForm(true)
-                            }}
-                          >
-                            <Pencil size={14} /> Modifier
-                          </button>
-                          <button
-                            className="secondary-button danger"
-                            onClick={() => deleteCharacter(selectedCharacter.id)}
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
+                        {isGameMaster && (
+                          <span className="gm-indicator"><Crown size={13} /> Maître du jeu</span>
+                        )}
                       </div>
                       <div className="character-layout">
                         <section className="sheet-card">
@@ -1048,15 +1034,7 @@ export default function App() {
                             <div className="card-kicker">
                               <Package size={15} /> INVENTAIRE
                             </div>
-                            <button
-                              className="icon-button"
-                              onClick={() => {
-                                setEditingItem(null)
-                                setItemForm(true)
-                              }}
-                            >
-                              <Plus size={17} />
-                            </button>
+                            <span className="muted tiny">Lecture seule</span>
                           </div>
                           {activeItems.length ? (
                             <div className="item-list">
@@ -1074,21 +1052,6 @@ export default function App() {
                                     </span>
                                   </div>
                                   <span className="item-quantity">×{item.quantity}</span>
-                                  <button
-                                    className="tiny-action"
-                                    onClick={() => {
-                                      setEditingItem(item)
-                                      setItemForm(true)
-                                    }}
-                                  >
-                                    <Pencil size={13} />
-                                  </button>
-                                  <button
-                                    className="tiny-action"
-                                    onClick={() => deleteItem(item.id)}
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
                                 </div>
                               ))}
                             </div>
@@ -1884,6 +1847,7 @@ export default function App() {
               <select
                 name="role_id"
                 required
+                disabled={!!editingCharacter}
                 defaultValue={editingCharacter?.role_id ?? ''}
                 onChange={(e) => {
                   const role = roles.find((entry) => entry.id === Number(e.currentTarget.value))
@@ -1928,7 +1892,7 @@ export default function App() {
                 <input
                   name="max_hp"
                   type="number"
-                  readOnly
+                  readOnly={!isGameMaster}
                   defaultValue={
                     editingCharacter?.max_hp ??
                     roles.find((role) => role.id === editingCharacter?.role_id)?.max_hp ??
@@ -1943,6 +1907,7 @@ export default function App() {
                   min="0"
                   max="9999"
                   required
+                  readOnly={!isGameMaster}
                   defaultValue={editingCharacter?.hp ?? 0}
                 />
               </Field>
@@ -1953,6 +1918,7 @@ export default function App() {
                   min="1"
                   max="9999"
                   required
+                  readOnly={!isGameMaster}
                   defaultValue={editingCharacter?.level ?? 1}
                 />
               </Field>
@@ -1963,6 +1929,7 @@ export default function App() {
                   min="0"
                   max="999999999"
                   required
+                  readOnly={!isGameMaster}
                   defaultValue={editingCharacter?.experience ?? 0}
                 />
               </Field>
@@ -1979,7 +1946,7 @@ export default function App() {
                   <input
                     name={name}
                     type="number"
-                    readOnly
+                    readOnly={!isGameMaster}
                     defaultValue={editingCharacter?.[name] ?? 0}
                   />
                 </Field>
