@@ -2655,3 +2655,80 @@ body::before {
     mythoriaStarsDrift 25s ease-in-out infinite alternate,
     mythoriaStarsTwinkle 4.2s ease-in-out infinite;
 }
+
+/* Dernières surfaces encore ivoire : couvertures, icônes, Lore et administration. */
+.campaign-cover {
+  background-color: #142442 !important;
+  border-bottom-color: #405982 !important;
+}
+.cover-symbol,
+.heading-icon,
+.empty-icon,
+.room-status-icon {
+  background: linear-gradient(145deg, #263d65, #172947) !important;
+  border-color: #49638e !important;
+  color: #c7d9ff !important;
+}
+.heading-icon svg,
+.cover-symbol svg,
+.empty-icon svg,
+.room-status-icon svg {
+  color: #c7d9ff !important;
+}
+.lore-document {
+  background: #172947 !important;
+  border-color: #405982 !important;
+  color: #edf3ff !important;
+}
+.lore-heading h2,
+.lore-paragraph,
+.lore-caption {
+  color: #edf3ff !important;
+}
+.lore-add-toolbar,
+.lore-block-tools button,
+.lore-image-placeholder,
+.lore-image-settings select,
+.lore-heading-input,
+.lore-text-input,
+.lore-caption-input {
+  background: #203657 !important;
+  border-color: #49638e !important;
+  color: #edf3ff !important;
+}
+.lore-image-placeholder {
+  color: #bdcbe3 !important;
+}
+.lore-image {
+  border-color: #49638e !important;
+}
+.lore-image-settings label,
+.lore-image-settings span {
+  color: #c5d3eb !important;
+}
+.admin-section-head,
+.admin-section-head h2,
+.admin-section-head p,
+.admin-row,
+.admin-row strong,
+.admin-row span {
+  color: #edf3ff;
+}
+.admin-section-head p,
+.admin-row span {
+  color: #bdcbe3 !important;
+}
+.admin-stats > div,
+.admin-table,
+.admin-row,
+.table-thumb {
+  background-color: #192945 !important;
+  border-color: #405982 !important;
+}
+.admin-row {
+  border-bottom-color: #354d77 !important;
+}
+.admin-row svg,
+.admin-section-head svg {
+  color: #c7d9ff !important;
+}
