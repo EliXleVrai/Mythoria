@@ -461,7 +461,8 @@ export default function App() {
     await loadData(false)
   }
   async function deleteItem(id: string) {
-    if (!supabase || !isGameMaster) return flash('Action réservée au maître du jeu pendant une session.')
+    if (!supabase || !isGameMaster)
+      return flash('Action réservée au maître du jeu pendant une session.')
     if (!confirm('Retirer cet objet de l’inventaire ?')) return
     const { error } = await supabase.from('inventory_items').delete().eq('id', id)
     if (error) flash(error.message)
