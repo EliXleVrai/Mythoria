@@ -390,6 +390,8 @@ export default function App() {
           agility: Number(f.get('agility')),
           dexterity: Number(f.get('dexterity')),
           resistance: Number(f.get('resistance')),
+          intelligence: Number(f.get('intelligence')),
+          perception: Number(f.get('perception')),
           charisma: Number(f.get('charisma')),
         }
       : {
@@ -397,6 +399,8 @@ export default function App() {
           agility: role.agility,
           dexterity: role.dexterity,
           resistance: role.resistance,
+          intelligence: role.intelligence,
+          perception: role.perception,
           charisma: role.charisma,
         }
     const payload = {
@@ -410,8 +414,8 @@ export default function App() {
       max_hp: maxHp,
       level: gmEdit ? Math.max(1, Number(f.get('level'))) : 1,
       experience: gmEdit ? Math.max(0, Number(f.get('experience'))) : 0,
+      gold: gmEdit ? Math.max(0, Number(f.get('gold'))) : 0,
       ...stats,
-      intelligence: stats.charisma,
       defense: stats.resistance,
       role_id: role.id,
     }
@@ -486,8 +490,9 @@ export default function App() {
         agility: Number(formData.get('agility')),
         dexterity: Number(formData.get('dexterity')),
         resistance: Number(formData.get('resistance')),
+        intelligence: Number(formData.get('intelligence')),
+        perception: Number(formData.get('perception')),
         charisma: Number(formData.get('charisma')),
-        intelligence: Number(formData.get('charisma')),
         defense: Number(formData.get('resistance')),
       }
       const result =
@@ -767,6 +772,8 @@ export default function App() {
     { key: 'agility', label: 'Agilité' },
     { key: 'dexterity', label: 'Dextérité' },
     { key: 'resistance', label: 'Résistance' },
+    { key: 'intelligence', label: 'Intelligence' },
+    { key: 'perception', label: 'Perception' },
     { key: 'charisma', label: 'Charisme' },
   ]
 
@@ -1112,6 +1119,9 @@ export default function App() {
                               <span>
                                 EXPÉRIENCE <strong>{selectedCharacter.experience ?? 0}</strong>
                               </span>
+                              <span className="purse-line">
+                                BOURSE <strong>{selectedCharacter.gold ?? 0}</strong> pièces
+                              </span>
                             </div>
                           </div>
                           <div className="hp-block">
@@ -1135,6 +1145,8 @@ export default function App() {
                               ['AGILITÉ', selectedCharacter.agility],
                               ['DEXTÉRITÉ', selectedCharacter.dexterity],
                               ['RÉSISTANCE', selectedCharacter.resistance],
+                              ['INTELLIGENCE', selectedCharacter.intelligence],
+                              ['PERCEPTION', selectedCharacter.perception],
                               ['CHARISME', selectedCharacter.charisma],
                             ].map(([label, value]) => (
                               <div className="stat-box" key={label}>
@@ -1521,6 +1533,9 @@ export default function App() {
                                   <span>
                                     EXPÉRIENCE <strong>{character.experience}</strong>
                                   </span>
+                                  <span className="purse-line">
+                                    BOURSE <strong>{character.gold ?? 0}</strong> pièces
+                                  </span>
                                   {character.is_hidden && isGameMaster && (
                                     <span className="hidden-note">
                                       <EyeOff size={12} /> Cachée aux joueurs
@@ -1548,6 +1563,8 @@ export default function App() {
                                     ['AGILITÉ', character.agility],
                                     ['DEXTÉRITÉ', character.dexterity],
                                     ['RÉSISTANCE', character.resistance],
+                                    ['INTELLIGENCE', character.intelligence],
+                                    ['PERCEPTION', character.perception],
                                     ['CHARISME', character.charisma],
                                   ].map(([label, value]) => (
                                     <div className="stat-box" key={label}>
@@ -1888,6 +1905,8 @@ export default function App() {
                               ['AGILITÉ', role.agility],
                               ['DEXTÉRITÉ', role.dexterity],
                               ['RÉSISTANCE', role.resistance],
+                              ['INTELLIGENCE', role.intelligence],
+                              ['PERCEPTION', role.perception],
                               ['CHARISME', role.charisma],
                             ].map(([label, value]) => (
                               <div className="stat-box" key={label}>
@@ -2217,6 +2236,8 @@ export default function App() {
                       'agility',
                       'dexterity',
                       'resistance',
+                      'intelligence',
+                      'perception',
                       'charisma',
                     ] as const
                   ).forEach((key) => {
@@ -2290,12 +2311,26 @@ export default function App() {
                   defaultValue={editingCharacter?.experience ?? 0}
                 />
               </Field>
+              {isGameMaster && editingCharacter && (
+                <Field label="Bourse (pièces)">
+                  <input
+                    name="gold"
+                    type="number"
+                    min="0"
+                    max="999999999"
+                    required
+                    defaultValue={editingCharacter.gold ?? 0}
+                  />
+                </Field>
+              )}
               {(
                 [
                   ['strength', 'Force'],
                   ['agility', 'Agilité'],
                   ['dexterity', 'Dextérité'],
                   ['resistance', 'Résistance'],
+                  ['intelligence', 'Intelligence'],
+                  ['perception', 'Perception'],
                   ['charisma', 'Charisme'],
                 ] as const
               ).map(([name, label]) => (
@@ -2415,6 +2450,8 @@ export default function App() {
                     ['agility', 'Agilité'],
                     ['dexterity', 'Dextérité'],
                     ['resistance', 'Résistance'],
+                    ['intelligence', 'Intelligence'],
+                    ['perception', 'Perception'],
                     ['charisma', 'Charisme'],
                   ] as const
                 ).map(([name, label]) => (
