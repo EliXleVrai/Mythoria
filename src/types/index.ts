@@ -77,6 +77,7 @@ export type GameRoomPlayer = {
 
 export type GameRoll = {
   id: string
+  roll_type: '8' | '20' | '50'
   room_id: string
   created_by: string
   target_character_id: string
