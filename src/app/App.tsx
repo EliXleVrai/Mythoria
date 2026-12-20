@@ -1272,7 +1272,11 @@ export default function App() {
                                 value={rollTargetCharacterId}
                                 onChange={(event) => setRollTargetCharacterId(event.target.value)}
                               >
-                                <option value="">{rollType === '8' ? 'Aucun personnage — décision collective' : 'Choisir un personnage'}</option>
+                                <option value="">
+                                  {rollType === '8'
+                                    ? 'Aucun personnage — décision collective'
+                                    : 'Choisir un personnage'}
+                                </option>
                                 {sessionCharacters.map((character) => (
                                   <option key={character.id} value={character.id}>
                                     {[character.first_name, character.last_name]
@@ -1314,7 +1318,8 @@ export default function App() {
                               onClick={() => void createCardRoll()}
                               disabled={
                                 rollSubmitting ||
-                                (rollType !== '8' && (!rollTargetCharacterId || sessionCharacters.length === 0))
+                                (rollType !== '8' &&
+                                  (!rollTargetCharacterId || sessionCharacters.length === 0))
                               }
                             >
                               <Dices size={15} />{' '}

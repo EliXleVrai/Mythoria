@@ -2485,7 +2485,6 @@ body::before {
   }
 }
 
-
 /* Ajustements de lisibilité et cohérence du thème galactique */
 :root {
   --bg: #101a32;
@@ -2498,58 +2497,135 @@ body::before {
   --white: #f3f6ff;
   color: #edf3ff;
 }
-body { color: #edf3ff; }
+body {
+  color: #edf3ff;
+}
 
 /* Navigation : textes nettement plus clairs sur le fond bleu nuit. */
 .sidebar {
-  background: rgba(15, 27, 51, .98) !important;
+  background: rgba(15, 27, 51, 0.98) !important;
   border-right-color: #354b70 !important;
   color: #edf3ff !important;
 }
-.sidebar-brand, .profile-text strong { color: #f0f5ff !important; }
-.side-label { color: #a9bddf !important; }
-.nav-link { color: #c4d2eb !important; }
-.nav-link:hover, .nav-link.active {
-  background: rgba(111, 148, 220, .2) !important;
+.sidebar-brand,
+.profile-text strong {
+  color: #f0f5ff !important;
+}
+.side-label {
+  color: #a9bddf !important;
+}
+.nav-link {
+  color: #c4d2eb !important;
+}
+.nav-link:hover,
+.nav-link.active {
+  background: rgba(111, 148, 220, 0.2) !important;
   color: #ffffff !important;
 }
-.profile-mini { border-top-color: #354b70 !important; }
-.profile-text span { color: #a9c5ff !important; }
-.breadcrumb { color: #a9bddf !important; }
-.breadcrumb span, .top-user { color: #dce7fa !important; }
-.topbar { border-bottom-color: #354b70 !important; }
-.logout, .tiny-action, .inventory-empty { color: #b6c7e4 !important; }
+.profile-mini {
+  border-top-color: #354b70 !important;
+}
+.profile-text span {
+  color: #a9c5ff !important;
+}
+.breadcrumb {
+  color: #a9bddf !important;
+}
+.breadcrumb span,
+.top-user {
+  color: #dce7fa !important;
+}
+.topbar {
+  border-bottom-color: #354b70 !important;
+}
+.logout,
+.tiny-action,
+.inventory-empty {
+  color: #b6c7e4 !important;
+}
 
 /* Remplace les anciens panneaux ivoire/blanc par des surfaces bleues douces. */
-.setup-card, .campaign-card, .character-card, .character-panel, .admin-card,
-.admin-table, .admin-row, .role-card, .lore-card, .session-card,
-.modal, .modal-content, .form-card, .inventory-panel, .stat-box,
-.admin-stats > div, .item-row, .empty-state, .create-character,
-.catalog-card, .room-card, .room-panel, .character-sheet, .content-card {
+.setup-card,
+.campaign-card,
+.character-card,
+.character-panel,
+.admin-card,
+.admin-table,
+.admin-row,
+.role-card,
+.lore-card,
+.session-card,
+.modal,
+.modal-content,
+.form-card,
+.inventory-panel,
+.stat-box,
+.admin-stats > div,
+.item-row,
+.empty-state,
+.create-character,
+.catalog-card,
+.room-card,
+.room-panel,
+.character-sheet,
+.content-card {
   background-color: #1b2c4b !important;
   border-color: #405982 !important;
   color: #edf3ff !important;
 }
-.stat-box, .admin-stats > div, .admin-table { background: #192945 !important; }
-input, textarea, select {
+.stat-box,
+.admin-stats > div,
+.admin-table {
+  background: #192945 !important;
+}
+input,
+textarea,
+select {
   color: #f0f5ff !important;
   background: #142442 !important;
   border-color: #49638e !important;
 }
-input::placeholder, textarea::placeholder { color: #9fb2d2 !important; }
-option { color: #f0f5ff; background: #142442; }
-button:not(.google-button):not(.roll-card) { color: inherit; }
-.card, .panel, .surface { color: #edf3ff; }
-.muted, .profile-text span, .role-card > .muted, .item-copy span,
-.stat-box span, .admin-stats span, .character-meta, .helper-text {
+input::placeholder,
+textarea::placeholder {
+  color: #9fb2d2 !important;
+}
+option {
+  color: #f0f5ff;
+  background: #142442;
+}
+button:not(.google-button):not(.roll-card) {
+  color: inherit;
+}
+.card,
+.panel,
+.surface {
+  color: #edf3ff;
+}
+.muted,
+.profile-text span,
+.role-card > .muted,
+.item-copy span,
+.stat-box span,
+.admin-stats span,
+.character-meta,
+.helper-text {
   color: #bdcbe3 !important;
 }
-h1, h2, h3, h4, strong, label { color: #edf3ff; }
-a { color: #b9d0ff; }
+h1,
+h2,
+h3,
+h4,
+strong,
+label {
+  color: #edf3ff;
+}
+a {
+  color: #b9d0ff;
+}
 
 /* Ciel plus dense : plusieurs couches d'étoiles de tailles et d'intensités variées. */
 body::before {
-  opacity: .7;
+  opacity: 0.7;
   background-image:
     radial-gradient(1px 1px at 3% 8%, #fff 98%, transparent),
     radial-gradient(1.5px 1.5px at 8% 42%, #c9dcff 98%, transparent),
@@ -2575,5 +2651,7 @@ body::before {
     radial-gradient(1px 1px at 29% 6%, #fff 98%, transparent),
     radial-gradient(1px 1px at 59% 96%, #c9dcff 98%, transparent),
     radial-gradient(1px 1px at 94% 7%, #fff 98%, transparent);
-  animation: mythoriaStarsDrift 25s ease-in-out infinite alternate, mythoriaStarsTwinkle 4.2s ease-in-out infinite;
+  animation:
+    mythoriaStarsDrift 25s ease-in-out infinite alternate,
+    mythoriaStarsTwinkle 4.2s ease-in-out infinite;
 }
