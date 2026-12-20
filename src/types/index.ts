@@ -24,6 +24,7 @@ export type Character = {
   resistance: number
   charisma: number
   role_id: number | null
+  is_hidden: boolean
 }
 
 export type CatalogItem = { id: number; name: string; description: string }
