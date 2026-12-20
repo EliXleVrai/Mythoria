@@ -3012,7 +3012,6 @@ body,
   }
 }
 
-
 /* Retour du ciel étoilé : le fond de l'application doit rester transparent
    pour laisser apparaître les étoiles fixes placées derrière l'interface. */
 body {
@@ -3057,30 +3056,32 @@ body::before {
 .app-shell {
   background: transparent !important;
 }
-.app-shell :is(
-  .campaign-card,
-  .character-card,
-  .sheet-card,
-  .role-card,
-  .room-panel,
-  .room-card,
-  .session-character-card,
-  .inventory-card,
-  .admin-card,
-  .lore-document,
-  .card-roll-panel,
-  .modal
-) {
+.app-shell
+  :is(
+    .campaign-card,
+    .character-card,
+    .sheet-card,
+    .role-card,
+    .room-panel,
+    .room-card,
+    .session-character-card,
+    .inventory-card,
+    .admin-card,
+    .lore-document,
+    .card-roll-panel,
+    .modal
+  ) {
   border-color: var(--mythoria-gold-soft) !important;
 }
-.app-shell :is(
-  .campaign-card,
-  .sheet-card,
-  .role-card,
-  .room-panel,
-  .session-character-card,
-  .card-roll-panel
-) {
+.app-shell
+  :is(
+    .campaign-card,
+    .sheet-card,
+    .role-card,
+    .room-panel,
+    .session-character-card,
+    .card-roll-panel
+  ) {
   box-shadow:
     inset 0 1px 0 rgba(230, 202, 151, 0.07),
     0 10px 28px rgba(2, 8, 22, 0.2);
