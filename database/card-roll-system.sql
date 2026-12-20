@@ -178,6 +178,13 @@ begin
     raise exception 'Ce jet a déjà été joué.';
   end if;
 
+  if not exists (
+    select 1 from public.game_rooms
+    where id = v_roll.room_id and status = 'running'
+  ) then
+    raise exception 'La session n’est plus en cours.';
+  end if;
+
   if v_roll.target_user_id <> auth.uid() then
     raise exception 'Seul le joueur désigné peut choisir une carte.';
   end if;
