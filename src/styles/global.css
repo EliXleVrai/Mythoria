@@ -2779,3 +2779,27 @@ body::before {
 .campaign-hero > p:last-child {
   color: #bdcbe3 !important;
 }
+
+
+/* Bourse sur sa propre ligne sous la progression du personnage. */
+.character-progression .purse-line,
+.session-progression .purse-line {
+  flex: 0 0 100%;
+  width: 100%;
+  padding-top: 3px;
+  color: #c7d9ff !important;
+}
+.character-progression .purse-line strong,
+.session-progression .purse-line strong {
+  color: #f0d28b !important;
+}
+.sheet-card .stat-grid,
+.session-character-card .stat-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 620px) {
+  .sheet-card .stat-grid,
+  .session-character-card .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
