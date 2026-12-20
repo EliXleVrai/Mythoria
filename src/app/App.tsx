@@ -222,7 +222,7 @@ export default function App() {
     flash('Image ajoutée au Lore.')
   }
   async function saveLore() {
-    if (!supabase || !isAdmin) return
+    if (!supabase || !isAdmin || !user) return
     setLoreSaving(true)
     const { error } = await supabase.from('lore_pages').upsert({
       id: 1,
