@@ -307,6 +307,8 @@ export default function App() {
       dexterity: role.dexterity,
       resistance: role.resistance,
       charisma: role.charisma,
+      intelligence: role.charisma,
+      defense: role.resistance,
       role_id: role.id,
     }
     const result = editingCharacter
@@ -367,13 +369,15 @@ export default function App() {
       const payload = {
         name,
         description,
-        hp: Number(formData.get('hp')),
+        hp: Number(formData.get('max_hp')),
         max_hp: Number(formData.get('max_hp')),
         strength: Number(formData.get('strength')),
         agility: Number(formData.get('agility')),
         dexterity: Number(formData.get('dexterity')),
         resistance: Number(formData.get('resistance')),
         charisma: Number(formData.get('charisma')),
+        intelligence: Number(formData.get('charisma')),
+        defense: Number(formData.get('resistance')),
       }
       const result =
         editingCatalogId === null
