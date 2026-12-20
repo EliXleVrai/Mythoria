@@ -1882,3 +1882,166 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* Jets de cartes */
+.card-roll-panel {
+  margin: 24px 0 30px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.card-roll-heading,
+.roll-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.card-roll-heading h2 {
+  margin: 7px 0 5px;
+  font: 600 24px 'Playfair Display', Georgia, serif;
+  color: #65502f;
+}
+.card-roll-heading p {
+  margin: 0;
+  font-size: 12px;
+}
+.roll-status {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border-radius: 20px;
+  background: #f5efdf;
+  color: #8b642f;
+  font-size: 10px;
+  font-weight: 700;
+}
+.roll-gm-controls {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.4fr) minmax(130px, 1fr) 110px auto;
+  align-items: end;
+  gap: 10px;
+  margin: 20px 0;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel2);
+}
+.roll-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.roll-field span {
+  color: var(--muted);
+  font-size: 10px;
+}
+.roll-field input,
+.roll-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fffdf8;
+  color: #39372f;
+}
+.roll-summary {
+  flex-wrap: wrap;
+  margin: 18px 0 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.roll-summary strong {
+  color: #8b642f;
+}
+.roll-cards {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 9px;
+}
+.roll-card {
+  aspect-ratio: 3 / 4;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #c9b58f;
+  border-radius: 9px;
+  background:
+    linear-gradient(135deg, transparent 46%, #cbb98f33 47%, #cbb98f33 53%, transparent 54%),
+    linear-gradient(145deg, #6d5b3e, #403726);
+  box-shadow: 0 3px 7px #34281720;
+  color: #f8f0df;
+  font: 600 22px 'Playfair Display', Georgia, serif;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.roll-card > span {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border: 1px solid #d6c39b;
+  border-radius: 50%;
+  font-size: 17px;
+}
+.roll-card.selectable:not(:disabled):hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 14px #3428172b;
+  border-color: #9c743d;
+}
+.roll-card:disabled {
+  cursor: default;
+  opacity: 0.92;
+}
+.roll-card.revealed {
+  background: linear-gradient(145deg, #fffdf8, #eee5d3);
+  border: 2px solid #b58b50;
+  color: #76552d;
+  font-size: 29px;
+}
+.roll-hint,
+.roll-empty {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.roll-result {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel2);
+}
+.roll-result strong {
+  color: #8b642f;
+  font-size: 17px;
+}
+.roll-result span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.outcome-critical_success strong { color: #39734b; }
+.outcome-critical_failure strong { color: #a33e32; }
+.outcome-failure strong { color: #99633b; }
+@media (max-width: 850px) {
+  .roll-gm-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .roll-gm-controls > button { grid-column: 1 / -1; }
+  .roll-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .card-roll-panel { padding: 15px; }
+  .card-roll-heading { align-items: flex-start; flex-direction: column; }
+  .roll-summary { align-items: flex-start; flex-direction: column; }
+  .roll-cards { gap: 6px; }
+  .roll-card { border-radius: 6px; font-size: 18px; }
+  .roll-card > span { width: 25px; height: 25px; }
+  .roll-result { align-items: flex-start; flex-direction: column; }
+}
