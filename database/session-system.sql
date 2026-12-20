@@ -57,9 +57,6 @@ create table if not exists public.game_room_players (
   unique (room_id, character_id)
 );
 
-alter table public.characters
-  add column if not exists is_hidden boolean not null default false;
-
 alter table public.game_rooms enable row level security;
 alter table public.game_room_players enable row level security;
 
