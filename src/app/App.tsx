@@ -177,7 +177,19 @@ export default function App() {
   async function loadData(showLoader = true) {
     if (!supabase || !user) return
     if (showLoader) setLoading(true)
-    const [p, c, ch, it, catalog, roleData, lore, roomData, roomPlayerData, rollData, rollCardData] = await Promise.all([
+    const [
+      p,
+      c,
+      ch,
+      it,
+      catalog,
+      roleData,
+      lore,
+      roomData,
+      roomPlayerData,
+      rollData,
+      rollCardData,
+    ] = await Promise.all([
       supabase
         .from('profiles')
         .select('id,role,display_name,avatar_url')
@@ -1205,9 +1217,13 @@ export default function App() {
                       <section className="card-roll-panel">
                         <div className="card-roll-heading">
                           <div>
-                            <div className="card-kicker"><Dices size={15} /> JETS DE DÉS</div>
+                            <div className="card-kicker">
+                              <Dices size={15} /> JETS DE DÉS
+                            </div>
                             <h2>Les vingt cartes</h2>
-                            <p className="muted">Une carte est tirée au choix du joueur désigné par le maître du jeu.</p>
+                            <p className="muted">
+                              Une carte est tirée au choix du joueur désigné par le maître du jeu.
+                            </p>
                           </div>
                           {currentRoll?.status === 'pending' && (
                             <span className="roll-status">En attente du tirage</span>
@@ -1224,7 +1240,9 @@ export default function App() {
                                 <option value="">Choisir un personnage</option>
                                 {sessionCharacters.map((character) => (
                                   <option key={character.id} value={character.id}>
-                                    {[character.first_name, character.last_name].filter(Boolean).join(' ') || character.name}
+                                    {[character.first_name, character.last_name]
+                                      .filter(Boolean)
+                                      .join(' ') || character.name}
                                   </option>
                                 ))}
                               </select>
@@ -1233,10 +1251,14 @@ export default function App() {
                               <span>Stat utilisée</span>
                               <select
                                 value={rollStatKey}
-                                onChange={(event) => setRollStatKey(event.target.value as GameRoll['stat_key'])}
+                                onChange={(event) =>
+                                  setRollStatKey(event.target.value as GameRoll['stat_key'])
+                                }
                               >
                                 {rollStatOptions.map((stat) => (
-                                  <option key={stat.key} value={stat.key}>{stat.label}</option>
+                                  <option key={stat.key} value={stat.key}>
+                                    {stat.label}
+                                  </option>
                                 ))}
                               </select>
                             </label>
@@ -1251,9 +1273,14 @@ export default function App() {
                             <button
                               className="primary-button"
                               onClick={() => void createCardRoll()}
-                              disabled={rollSubmitting || !rollTargetCharacterId || sessionCharacters.length === 0}
+                              disabled={
+                                rollSubmitting ||
+                                !rollTargetCharacterId ||
+                                sessionCharacters.length === 0
+                              }
                             >
-                              <Dices size={15} /> {rollSubmitting ? 'Préparation…' : 'Préparer le jet'}
+                              <Dices size={15} />{' '}
+                              {rollSubmitting ? 'Préparation…' : 'Préparer le jet'}
                             </button>
                           </div>
                         )}
@@ -1261,14 +1288,23 @@ export default function App() {
                           <>
                             <div className="roll-summary">
                               <span>
-                                <strong>{selectedRollCharacter
-                                  ? ([selectedRollCharacter.first_name, selectedRollCharacter.last_name].filter(Boolean).join(' ') || selectedRollCharacter.name)
-                                  : 'Joueur sélectionné'}</strong>
-                                {' · '}{currentRoll.stat_label}
+                                <strong>
+                                  {selectedRollCharacter
+                                    ? [
+                                        selectedRollCharacter.first_name,
+                                        selectedRollCharacter.last_name,
+                                      ]
+                                        .filter(Boolean)
+                                        .join(' ') || selectedRollCharacter.name
+                                    : 'Joueur sélectionné'}
+                                </strong>
+                                {' · '}
+                                {currentRoll.stat_label}
                               </span>
                               <span>
                                 Stat : {currentRoll.stat_value}
-                                {' · '}Modificateur : {currentRoll.modifier > 0 ? '+' : ''}{currentRoll.modifier}
+                                {' · '}Modificateur : {currentRoll.modifier > 0 ? '+' : ''}
+                                {currentRoll.modifier}
                                 {' · '}Seuil : <strong>{currentRoll.threshold}</strong>
                               </span>
                             </div>
@@ -1276,9 +1312,12 @@ export default function App() {
                               {Array.from({ length: 20 }, (_, index) => {
                                 const cardIndex = index + 1
                                 const revealed = revealedRollCards.find(
-                                  (card) => card.roll_id === currentRoll.id && card.card_index === cardIndex,
+                                  (card) =>
+                                    card.roll_id === currentRoll.id &&
+                                    card.card_index === cardIndex,
                                 )
-                                const canDraw = currentRoll.status === 'pending' &&
+                                const canDraw =
+                                  currentRoll.status === 'pending' &&
                                   currentRoll.target_user_id === user.id
                                 return (
                                   <button
@@ -1286,7 +1325,11 @@ export default function App() {
                                     key={cardIndex}
                                     onClick={() => void drawCard(cardIndex)}
                                     disabled={!canDraw || !!revealed}
-                                    aria-label={revealed ? `Carte révélée : ${revealed.card_number}` : `Carte face cachée ${cardIndex}`}
+                                    aria-label={
+                                      revealed
+                                        ? `Carte révélée : ${revealed.card_number}`
+                                        : `Carte face cachée ${cardIndex}`
+                                    }
                                   >
                                     {revealed ? revealed.card_number : <span>?</span>}
                                   </button>

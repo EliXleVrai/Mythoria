@@ -75,7 +75,6 @@ export type GameRoomPlayer = {
   joined_at: string
 }
 
-
 export type GameRoll = {
   id: string
   room_id: string

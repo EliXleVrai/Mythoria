@@ -1883,7 +1883,6 @@ body {
   }
 }
 
-
 /* Jets de cartes */
 .card-roll-panel {
   margin: 24px 0 30px;
@@ -1901,7 +1900,10 @@ body {
 }
 .card-roll-heading h2 {
   margin: 7px 0 5px;
-  font: 600 24px 'Playfair Display', Georgia, serif;
+  font:
+    600 24px 'Playfair Display',
+    Georgia,
+    serif;
   color: #65502f;
 }
 .card-roll-heading p {
@@ -1973,8 +1975,13 @@ body {
     linear-gradient(145deg, #6d5b3e, #403726);
   box-shadow: 0 3px 7px #34281720;
   color: #f8f0df;
-  font: 600 22px 'Playfair Display', Georgia, serif;
-  transition: transform 140ms ease, box-shadow 140ms ease;
+  font:
+    600 22px 'Playfair Display',
+    Georgia,
+    serif;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
 }
 .roll-card > span {
   display: grid;
@@ -2026,22 +2033,51 @@ body {
   color: var(--muted);
   font-size: 12px;
 }
-.outcome-critical_success strong { color: #39734b; }
-.outcome-critical_failure strong { color: #a33e32; }
-.outcome-failure strong { color: #99633b; }
+.outcome-critical_success strong {
+  color: #39734b;
+}
+.outcome-critical_failure strong {
+  color: #a33e32;
+}
+.outcome-failure strong {
+  color: #99633b;
+}
 @media (max-width: 850px) {
   .roll-gm-controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .roll-gm-controls > button { grid-column: 1 / -1; }
-  .roll-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .roll-gm-controls > button {
+    grid-column: 1 / -1;
+  }
+  .roll-cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 @media (max-width: 520px) {
-  .card-roll-panel { padding: 15px; }
-  .card-roll-heading { align-items: flex-start; flex-direction: column; }
-  .roll-summary { align-items: flex-start; flex-direction: column; }
-  .roll-cards { gap: 6px; }
-  .roll-card { border-radius: 6px; font-size: 18px; }
-  .roll-card > span { width: 25px; height: 25px; }
-  .roll-result { align-items: flex-start; flex-direction: column; }
+  .card-roll-panel {
+    padding: 15px;
+  }
+  .card-roll-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .roll-summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .roll-cards {
+    gap: 6px;
+  }
+  .roll-card {
+    border-radius: 6px;
+    font-size: 18px;
+  }
+  .roll-card > span {
+    width: 25px;
+    height: 25px;
+  }
+  .roll-result {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
