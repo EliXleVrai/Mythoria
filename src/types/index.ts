@@ -87,7 +87,8 @@ export type GameRoll = {
   created_by: string
   target_character_id: string | null
   target_user_id: string
-  stat_key: 'strength' | 'agility' | 'dexterity' | 'resistance' | 'intelligence' | 'perception' | 'charisma'
+  stat_key:
+    'strength' | 'agility' | 'dexterity' | 'resistance' | 'intelligence' | 'perception' | 'charisma'
   stat_label: string
   stat_value: number
   modifier: number

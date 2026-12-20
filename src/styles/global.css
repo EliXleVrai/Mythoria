@@ -2780,7 +2780,6 @@ body::before {
   color: #bdcbe3 !important;
 }
 
-
 /* Bourse sur sa propre ligne sous la progression du personnage. */
 .character-progression .purse-line,
 .session-progression .purse-line {
