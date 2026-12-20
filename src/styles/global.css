@@ -3177,3 +3177,37 @@ body::before {
   border-color: rgba(226, 189, 115, 0.78);
   box-shadow: 0 0 14px rgba(190, 145, 65, 0.1);
 }
+
+
+/* Outils d’inventaire accessibles depuis la liste des personnages en administration. */
+.admin-character-inventory {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin: 4px 0 8px;
+  padding: 9px 10px;
+  border: 1px solid rgba(195, 153, 79, 0.34);
+  border-radius: 7px;
+  background: rgba(10, 22, 42, 0.42);
+}
+.admin-inventory-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px;
+  border: 1px solid rgba(195, 153, 79, 0.3);
+  border-radius: 5px;
+  color: #e7edf8;
+  font-size: 11px;
+}
+.admin-inventory-item .tiny-action {
+  min-width: 25px;
+  min-height: 25px;
+  padding: 4px;
+}
+.admin-inventory-empty {
+  font-size: 11px;
+}
