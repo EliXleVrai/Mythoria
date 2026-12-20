@@ -82,7 +82,16 @@ export default function App() {
   const [rollStatKey, setRollStatKey] = useState<GameRoll['stat_key']>('strength')
   const [rollModifier, setRollModifier] = useState(0)
   const [rollType, setRollType] = useState<'8' | '20' | '50'>('20')
-  const [cardStarFields] = useState(() => Array.from({ length: 50 }, () => Array.from({ length: 1 + Math.floor(Math.random() * 5) }, () => ({ left: 10 + Math.random() * 80, top: 10 + Math.random() * 80, size: 2 + Math.random() * 2, delay: Math.random() * 2 }))))
+  const [cardStarFields] = useState(() =>
+    Array.from({ length: 50 }, () =>
+      Array.from({ length: 1 + Math.floor(Math.random() * 5) }, () => ({
+        left: 10 + Math.random() * 80,
+        top: 10 + Math.random() * 80,
+        size: 2 + Math.random() * 2,
+        delay: Math.random() * 2,
+      })),
+    ),
+  )
   const [rollSubmitting, setRollSubmitting] = useState(false)
   const [selectedRoom, setSelectedRoom] = useState<GameRoom | null>(null)
   const [catalogForm, setCatalogForm] = useState<'item' | 'role' | null>(null)
@@ -604,13 +613,18 @@ export default function App() {
     setRollSubmitting(false)
     if (error) return flash(error.message)
     await loadData(false)
-    flash(rollType === '8' ? 'Le jet de grande décision est prêt. Le maître du jeu choisit une carte.' : 'Le tirage est prêt. Le joueur sélectionné peut choisir une carte.')
+    flash(
+      rollType === '8'
+        ? 'Le jet de grande décision est prêt. Le maître du jeu choisit une carte.'
+        : 'Le tirage est prêt. Le joueur sélectionné peut choisir une carte.',
+    )
     return data
   }
 
   async function drawCard(cardIndex: number) {
     if (!supabase || !currentRoll || !user) return
-    if (currentRoll.roll_type === '8' ? !isGameMaster : currentRoll.target_user_id !== user.id) return
+    if (currentRoll.roll_type === '8' ? !isGameMaster : currentRoll.target_user_id !== user.id)
+      return
     if (currentRoll.status !== 'pending') return
     const { error } = await supabase.rpc('mythoria_draw_card', {
       p_roll_id: currentRoll.id,
@@ -1226,7 +1240,8 @@ export default function App() {
                             </div>
                             <h2>Les cartes du destin</h2>
                             <p className="muted">
-                              Le maître du jeu choisit le format du jet : classique, avancé ou grande décision.
+                              Le maître du jeu choisit le format du jet : classique, avancé ou
+                              grande décision.
                             </p>
                           </div>
                           {currentRoll?.status === 'pending' && (
@@ -1237,12 +1252,21 @@ export default function App() {
                           <div className="roll-gm-controls">
                             <label className="roll-field">
                               <span>Version du jet</span>
-                              <select value={rollType} onChange={(event) => setRollType(event.target.value as '8' | '20' | '50')}>
-                                <option value="20">Jet 20 — classique</option><option value="50">Jet 50 — avancé</option><option value="8">Jet 8 — grande décision</option>
+                              <select
+                                value={rollType}
+                                onChange={(event) =>
+                                  setRollType(event.target.value as '8' | '20' | '50')
+                                }
+                              >
+                                <option value="20">Jet 20 — classique</option>
+                                <option value="50">Jet 50 — avancé</option>
+                                <option value="8">Jet 8 — grande décision</option>
                               </select>
                             </label>
                             <label className="roll-field">
-                              <span>{rollType === '8' ? 'Personnage concerné' : 'Joueur qui lance'}</span>
+                              <span>
+                                {rollType === '8' ? 'Personnage concerné' : 'Joueur qui lance'}
+                              </span>
                               <select
                                 value={rollTargetCharacterId}
                                 onChange={(event) => setRollTargetCharacterId(event.target.value)}
@@ -1257,29 +1281,33 @@ export default function App() {
                                 ))}
                               </select>
                             </label>
-                            {rollType !== '8' && <label className="roll-field">
-                              <span>Stat utilisée</span>
-                              <select
-                                value={rollStatKey}
-                                onChange={(event) =>
-                                  setRollStatKey(event.target.value as GameRoll['stat_key'])
-                                }
-                              >
-                                {rollStatOptions.map((stat) => (
-                                  <option key={stat.key} value={stat.key}>
-                                    {stat.label}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>}
-                            {rollType !== '8' && <label className="roll-field roll-modifier">
-                              <span>Bonus / malus</span>
-                              <input
-                                type="number"
-                                value={rollModifier}
-                                onChange={(event) => setRollModifier(Number(event.target.value))}
-                              />
-                            </label>}
+                            {rollType !== '8' && (
+                              <label className="roll-field">
+                                <span>Stat utilisée</span>
+                                <select
+                                  value={rollStatKey}
+                                  onChange={(event) =>
+                                    setRollStatKey(event.target.value as GameRoll['stat_key'])
+                                  }
+                                >
+                                  {rollStatOptions.map((stat) => (
+                                    <option key={stat.key} value={stat.key}>
+                                      {stat.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            )}
+                            {rollType !== '8' && (
+                              <label className="roll-field roll-modifier">
+                                <span>Bonus / malus</span>
+                                <input
+                                  type="number"
+                                  value={rollModifier}
+                                  onChange={(event) => setRollModifier(Number(event.target.value))}
+                                />
+                              </label>
+                            )}
                             <button
                               className="primary-button"
                               onClick={() => void createCardRoll()}
@@ -1309,14 +1337,21 @@ export default function App() {
                                     : 'Joueur sélectionné'}
                                 </strong>
                                 {' · '}
-                                {currentRoll.roll_type === '8' ? 'Grande décision' : currentRoll.stat_label}
+                                {currentRoll.roll_type === '8'
+                                  ? 'Grande décision'
+                                  : currentRoll.stat_label}
                               </span>
                               <span>
-                                {currentRoll.roll_type === '8' ? 'Seuil fixe : ' : `Stat : ${currentRoll.stat_value} · Modificateur : ${currentRoll.modifier > 0 ? '+' : ''}${currentRoll.modifier} · Seuil : `}
+                                {currentRoll.roll_type === '8'
+                                  ? 'Seuil fixe : '
+                                  : `Stat : ${currentRoll.stat_value} · Modificateur : ${currentRoll.modifier > 0 ? '+' : ''}${currentRoll.modifier} · Seuil : `}
                                 <strong>{currentRoll.threshold}</strong>
                               </span>
                             </div>
-                            <div className="roll-cards" aria-label={`Les ${currentRoll.roll_type} cartes du tirage`}>
+                            <div
+                              className="roll-cards"
+                              aria-label={`Les ${currentRoll.roll_type} cartes du tirage`}
+                            >
                               {Array.from({ length: Number(currentRoll.roll_type) }, (_, index) => {
                                 const cardIndex = index + 1
                                 const revealed = revealedRollCards.find(
@@ -1326,7 +1361,9 @@ export default function App() {
                                 )
                                 const canDraw =
                                   currentRoll.status === 'pending' &&
-                                  (currentRoll.roll_type === '8' ? isGameMaster : currentRoll.target_user_id === user.id)
+                                  (currentRoll.roll_type === '8'
+                                    ? isGameMaster
+                                    : currentRoll.target_user_id === user.id)
                                 return (
                                   <button
                                     className={`roll-card ${revealed ? `revealed reveal-${currentRoll.outcome === 'critical_success' || currentRoll.outcome === 'critical_failure' ? 'critical' : 'normal'}` : ''} ${canDraw ? 'selectable' : ''}`}
@@ -1339,15 +1376,36 @@ export default function App() {
                                         : `Carte face cachée ${cardIndex}`
                                     }
                                   >
-                                    {!revealed && <i className="card-stars" aria-hidden="true">{cardStarFields[cardIndex - 1].map((star, starIndex) => <i key={starIndex} style={{ left: `${star.left}%`, top: `${star.top}%`, width: star.size, height: star.size, animationDelay: `${star.delay}s` }} />)}</i>}
-                                    {revealed ? revealed.card_number : <span>?</span> }
+                                    {!revealed && (
+                                      <i className="card-stars" aria-hidden="true">
+                                        {cardStarFields[cardIndex - 1].map((star, starIndex) => (
+                                          <i
+                                            key={starIndex}
+                                            style={{
+                                              left: `${star.left}%`,
+                                              top: `${star.top}%`,
+                                              width: star.size,
+                                              height: star.size,
+                                              animationDelay: `${star.delay}s`,
+                                            }}
+                                          />
+                                        ))}
+                                      </i>
+                                    )}
+                                    {revealed ? revealed.card_number : <span>?</span>}
                                   </button>
                                 )
                               })}
                             </div>
                             {currentRoll.status === 'pending' ? (
                               <p className="roll-hint">
-                                {currentRoll.roll_type === '8' ? (isGameMaster ? 'Grande décision : le maître du jeu choisit une carte.' : 'Les cartes sont visibles par tous. Le maître du jeu choisira une carte.') : currentRoll.target_user_id === user.id ? `C’est ton tour : choisis une seule des ${currentRoll.roll_type} cartes.` : 'Les cartes sont visibles par tous. Seul le joueur désigné peut choisir une carte.'}
+                                {currentRoll.roll_type === '8'
+                                  ? isGameMaster
+                                    ? 'Grande décision : le maître du jeu choisit une carte.'
+                                    : 'Les cartes sont visibles par tous. Le maître du jeu choisira une carte.'
+                                  : currentRoll.target_user_id === user.id
+                                    ? `C’est ton tour : choisis une seule des ${currentRoll.roll_type} cartes.`
+                                    : 'Les cartes sont visibles par tous. Seul le joueur désigné peut choisir une carte.'}
                               </p>
                             ) : (
                               <div className={`roll-result outcome-${currentRoll.outcome}`}>
@@ -1361,7 +1419,8 @@ export default function App() {
                                         : 'Échec'}
                                 </strong>
                                 <span>
-                                  Carte {currentRoll.result_number} / {currentRoll.roll_type} · Seuil {currentRoll.threshold}
+                                  Carte {currentRoll.result_number} / {currentRoll.roll_type} ·
+                                  Seuil {currentRoll.threshold}
                                 </span>
                               </div>
                             )}

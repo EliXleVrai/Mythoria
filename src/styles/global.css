@@ -2309,18 +2309,178 @@ body {
 }
 
 /* Thème Mythoria : bleu nuit lumineux, contraste confortable. */
-:root{color:#e8efff;background:#101a32;--bg:#101a32;--panel:#182746;--panel2:#203354;--line:#354d77;--muted:#a9bad8;--gold:#9dbbff;--gold2:#d3e2ff;--white:#f0f5ff}
-body{color:#e8efff;background:radial-gradient(ellipse at 12% 0%,rgba(80,119,205,.18),transparent 42%),radial-gradient(ellipse at 88% 85%,rgba(100,91,190,.14),transparent 40%),linear-gradient(145deg,#101a32,#152442 55%,#111b35)}
-.app-shell{background:transparent}.sidebar,.login-panel{background:rgba(17,29,54,.96);border-color:#304568}
-.campaign-card,.character-card,.admin-card,.modal,.panel,.empty-state,.session-card,.role-card,.lore-card{background:rgba(27,44,75,.94);border-color:#354d77;color:#e8efff}
-input,textarea,select{color:#edf3ff;background:#142442;border-color:#405982}input::placeholder,textarea::placeholder{color:#9aaccb}
-.muted,.side-label,.topbar p{color:#a9bad8}
-body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.46;background-image:radial-gradient(1px 1px at 7% 13%,#e8f1ff 98%,transparent),radial-gradient(1.5px 1.5px at 18% 72%,#b8d0ff 98%,transparent),radial-gradient(1px 1px at 31% 38%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 48% 84%,#c9dcff 98%,transparent),radial-gradient(1px 1px at 63% 19%,#fff 98%,transparent),radial-gradient(1px 1px at 77% 58%,#b8d0ff 98%,transparent),radial-gradient(1.5px 1.5px at 91% 28%,#e8f1ff 98%,transparent),radial-gradient(1px 1px at 84% 91%,#fff 98%,transparent);animation:mythoriaStarsDrift 32s ease-in-out infinite alternate,mythoriaStarsTwinkle 5s ease-in-out infinite}
-.app-shell,.login-screen{position:relative;z-index:1}
-@keyframes mythoriaStarsDrift{from{transform:translate3d(-.35%,-.25%,0)}to{transform:translate3d(.45%,.35%,0)}}@keyframes mythoriaStarsTwinkle{0%,100%{opacity:.28}50%{opacity:.58}}
-.roll-card::before{content:none}.roll-card .card-stars{position:absolute;inset:0;pointer-events:none}.roll-card .card-stars i{position:absolute;display:block;border-radius:50%;background:#e8f1ff;box-shadow:0 0 7px 1px rgba(173,202,255,.9);animation:cardStarPulse 2.4s ease-in-out infinite alternate}
-@keyframes cardStarPulse{from{opacity:.35;transform:scale(.75)}to{opacity:1;transform:scale(1.25)}}
-.roll-card{transform:translateZ(0);will-change:transform,opacity;backface-visibility:visible}.roll-card.revealed.reveal-normal{animation:cardRevealSmooth 620ms cubic-bezier(.22,.72,.18,1) both}.roll-card.revealed.reveal-critical{animation:cardRevealEpic 1050ms cubic-bezier(.2,.8,.2,1) both}
-@keyframes cardRevealSmooth{0%{opacity:.82;transform:perspective(900px) rotateY(0deg) scale(.96)}48%{opacity:.95;transform:perspective(900px) rotateY(90deg) scale(1.04)}100%{opacity:1;transform:perspective(900px) rotateY(0deg) scale(1)}}
-@keyframes cardRevealEpic{0%{opacity:.72;transform:perspective(900px) rotateY(0deg) scale(.9)}32%{opacity:1;transform:perspective(900px) rotateY(90deg) scale(1.1)}68%{transform:perspective(900px) rotateY(270deg) scale(1.08)}100%{transform:perspective(900px) rotateY(360deg) scale(1)}}
-@media(prefers-reduced-motion:reduce){body::before,.roll-card .card-stars i{animation:none}.roll-card.revealed.reveal-normal,.roll-card.revealed.reveal-critical{animation:none}}
+:root {
+  color: #e8efff;
+  background: #101a32;
+  --bg: #101a32;
+  --panel: #182746;
+  --panel2: #203354;
+  --line: #354d77;
+  --muted: #a9bad8;
+  --gold: #9dbbff;
+  --gold2: #d3e2ff;
+  --white: #f0f5ff;
+}
+body {
+  color: #e8efff;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(80, 119, 205, 0.18), transparent 42%),
+    radial-gradient(ellipse at 88% 85%, rgba(100, 91, 190, 0.14), transparent 40%),
+    linear-gradient(145deg, #101a32, #152442 55%, #111b35);
+}
+.app-shell {
+  background: transparent;
+}
+.sidebar,
+.login-panel {
+  background: rgba(17, 29, 54, 0.96);
+  border-color: #304568;
+}
+.campaign-card,
+.character-card,
+.admin-card,
+.modal,
+.panel,
+.empty-state,
+.session-card,
+.role-card,
+.lore-card {
+  background: rgba(27, 44, 75, 0.94);
+  border-color: #354d77;
+  color: #e8efff;
+}
+input,
+textarea,
+select {
+  color: #edf3ff;
+  background: #142442;
+  border-color: #405982;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #9aaccb;
+}
+.muted,
+.side-label,
+.topbar p {
+  color: #a9bad8;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.46;
+  background-image:
+    radial-gradient(1px 1px at 7% 13%, #e8f1ff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 18% 72%, #b8d0ff 98%, transparent),
+    radial-gradient(1px 1px at 31% 38%, #fff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 48% 84%, #c9dcff 98%, transparent),
+    radial-gradient(1px 1px at 63% 19%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 77% 58%, #b8d0ff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 91% 28%, #e8f1ff 98%, transparent),
+    radial-gradient(1px 1px at 84% 91%, #fff 98%, transparent);
+  animation:
+    mythoriaStarsDrift 32s ease-in-out infinite alternate,
+    mythoriaStarsTwinkle 5s ease-in-out infinite;
+}
+.app-shell,
+.login-screen {
+  position: relative;
+  z-index: 1;
+}
+@keyframes mythoriaStarsDrift {
+  from {
+    transform: translate3d(-0.35%, -0.25%, 0);
+  }
+  to {
+    transform: translate3d(0.45%, 0.35%, 0);
+  }
+}
+@keyframes mythoriaStarsTwinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.58;
+  }
+}
+.roll-card::before {
+  content: none;
+}
+.roll-card .card-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.roll-card .card-stars i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: #e8f1ff;
+  box-shadow: 0 0 7px 1px rgba(173, 202, 255, 0.9);
+  animation: cardStarPulse 2.4s ease-in-out infinite alternate;
+}
+@keyframes cardStarPulse {
+  from {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+.roll-card {
+  transform: translateZ(0);
+  will-change: transform, opacity;
+  backface-visibility: visible;
+}
+.roll-card.revealed.reveal-normal {
+  animation: cardRevealSmooth 620ms cubic-bezier(0.22, 0.72, 0.18, 1) both;
+}
+.roll-card.revealed.reveal-critical {
+  animation: cardRevealEpic 1050ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes cardRevealSmooth {
+  0% {
+    opacity: 0.82;
+    transform: perspective(900px) rotateY(0deg) scale(0.96);
+  }
+  48% {
+    opacity: 0.95;
+    transform: perspective(900px) rotateY(90deg) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0deg) scale(1);
+  }
+}
+@keyframes cardRevealEpic {
+  0% {
+    opacity: 0.72;
+    transform: perspective(900px) rotateY(0deg) scale(0.9);
+  }
+  32% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(90deg) scale(1.1);
+  }
+  68% {
+    transform: perspective(900px) rotateY(270deg) scale(1.08);
+  }
+  100% {
+    transform: perspective(900px) rotateY(360deg) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .roll-card .card-stars i {
+    animation: none;
+  }
+  .roll-card.revealed.reveal-normal,
+  .roll-card.revealed.reveal-critical {
+    animation: none;
+  }
+}
