@@ -11,13 +11,18 @@ export type Character = {
   campaign_id: string
   user_id: string
   name: string
+  last_name: string
+  first_name: string
   description: string
   hp: number
   max_hp: number
+  level: number
+  experience: number
   strength: number
+  agility: number
   dexterity: number
-  intelligence: number
-  defense: number
+  resistance: number
+  charisma: number
   role_id: number | null
 }
 
@@ -30,9 +35,10 @@ export type Role = {
   hp: number
   max_hp: number
   strength: number
+  agility: number
   dexterity: number
-  intelligence: number
-  defense: number
+  resistance: number
+  charisma: number
 }
 
 export type Item = {
