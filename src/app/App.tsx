@@ -920,7 +920,11 @@ export default function App() {
                                       : 'Session terminée'}
                                 </strong>
                                 <span>
-                                  {participantCount} joueur(s) inscrit(s)
+                                  {isAdmin || joined
+                                    ? `${participantCount} joueur(s) inscrit(s)`
+                                    : room.status === 'open'
+                                      ? 'Inscriptions ouvertes'
+                                      : 'Salle fermée aux inscriptions'}
                                   {room.status === 'open'
                                     ? ' · En attente du maître du jeu'
                                     : room.status === 'running'
@@ -1102,7 +1106,7 @@ export default function App() {
                   </button>
                   <div className="page-heading session-heading">
                     <div>
-                      <p className="eyebrow">MAÎTRE DU JEU • {selectedCampaign.name}</p>
+                      <p className="eyebrow">TABLE DE JEU • {selectedCampaign.name}</p>
                       <h1>
                         Session en cours<span className="gold-dot">.</span>
                       </h1>
