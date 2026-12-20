@@ -96,7 +96,7 @@ export default function App() {
   const [loreSaving, setLoreSaving] = useState(false)
 
   const isAdmin = profile?.role === 'admin'
-  const isGameMaster = isAdmin && selectedRoom?.status === 'running'
+  const isGameMaster = isAdmin && selectedRoom?.status === 'running' && page === 'session'
   const isRoomParticipant =
     !!selectedRoom &&
     roomPlayers.some((entry) => entry.room_id === selectedRoom.id && entry.user_id === user?.id)
