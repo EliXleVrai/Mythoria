@@ -60,6 +60,19 @@ as $func$
     );
 $func$;
 
+create or replace function public.mythoria_is_room_member(p_room_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $func$
+  select exists (
+    select 1 from public.game_room_players
+    where room_id = p_room_id and user_id = auth.uid()
+  );
+$func$;
+
 create or replace function public.mythoria_can_view_character(p_character_id uuid)
 returns boolean
 language sql
@@ -223,11 +236,7 @@ on public.game_room_players for select to authenticated
 using (
   user_id = auth.uid()
   or public.mythoria_is_admin()
-  or exists (
-    select 1 from public.game_room_players mine
-    where mine.room_id = game_room_players.room_id
-      and mine.user_id = auth.uid()
-  )
+  or public.mythoria_is_room_member(room_id)
 );
 
 drop policy if exists "Mythoria players join open rooms" on public.game_room_players;
