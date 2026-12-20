@@ -284,18 +284,32 @@ export default function App() {
     e.preventDefault()
     if (!supabase || !selectedCampaign || !user) return
     const f = new FormData(e.currentTarget)
+    const roleId = Number(f.get('role_id'))
+    const role = roles.find((entry) => entry.id === roleId)
+    if (!role) return flash('Choisis une classe valide.')
+    const lastName = String(f.get('last_name')).trim()
+    const firstName = String(f.get('first_name')).trim()
+    const maxHp = role.max_hp
+    const currentHp = editingCharacter
+      ? Math.min(maxHp, Math.max(0, Number(f.get('hp'))))
+      : maxHp
     const payload = {
       campaign_id: selectedCampaign.id,
       user_id: editingCharacter?.user_id ?? user.id,
-      name: String(f.get('name')).trim(),
+      name: `${lastName} ${firstName}`.trim(),
+      last_name: lastName,
+      first_name: firstName,
       description: String(f.get('description')).trim(),
-      hp: Number(f.get('hp')),
-      max_hp: Number(f.get('max_hp')),
-      strength: Number(f.get('strength')),
-      dexterity: Number(f.get('dexterity')),
-      intelligence: Number(f.get('intelligence')),
-      defense: Number(f.get('defense')),
-      role_id: f.get('role_id') ? Number(f.get('role_id')) : null,
+      hp: currentHp,
+      max_hp: maxHp,
+      level: editingCharacter ? Math.max(1, Number(f.get('level'))) : 1,
+      experience: editingCharacter ? Math.max(0, Number(f.get('experience'))) : 0,
+      strength: role.strength,
+      agility: role.agility,
+      dexterity: role.dexterity,
+      resistance: role.resistance,
+      charisma: role.charisma,
+      role_id: role.id,
     }
     const result = editingCharacter
       ? await supabase.from('characters').update(payload).eq('id', editingCharacter.id)
@@ -358,9 +372,10 @@ export default function App() {
         hp: Number(formData.get('hp')),
         max_hp: Number(formData.get('max_hp')),
         strength: Number(formData.get('strength')),
+        agility: Number(formData.get('agility')),
         dexterity: Number(formData.get('dexterity')),
-        intelligence: Number(formData.get('intelligence')),
-        defense: Number(formData.get('defense')),
+        resistance: Number(formData.get('resistance')),
+        charisma: Number(formData.get('charisma')),
       }
       const result =
         editingCatalogId === null
@@ -686,7 +701,7 @@ export default function App() {
                       <div className="character-title">
                         <div>
                           <p className="eyebrow">VOTRE PERSONNAGE</p>
-                          <h2>{selectedCharacter.name}</h2>
+                          <h2>{[selectedCharacter.last_name, selectedCharacter.first_name].filter(Boolean).join(' ') || selectedCharacter.name}</h2>
                           {selectedCharacter.role_id && (
                             <p className="muted character-role">
                               {roles.find((role) => role.id === selectedCharacter.role_id)?.name ??
@@ -717,9 +732,13 @@ export default function App() {
                           <div className="card-kicker">
                             <ScrollText size={15} /> FICHE DE PERSONNAGE
                           </div>
-                          <p className="character-description">
-                            {selectedCharacter.description || 'Aucune histoire renseignée.'}
-                          </p>
+                          <div className="character-description">
+                            <p>{selectedCharacter.description || 'Aucune histoire renseignée.'}</p>
+                            <div className="character-progression">
+                              <span>NIVEAU <strong>{selectedCharacter.level ?? 1}</strong></span>
+                              <span>EXPÉRIENCE <strong>{selectedCharacter.experience ?? 0}</strong></span>
+                            </div>
+                          </div>
                           <div className="hp-block">
                             <div className="hp-label">
                               <span>POINTS DE VIE</span>
@@ -738,9 +757,10 @@ export default function App() {
                           <div className="stat-grid">
                             {[
                               ['FORCE', selectedCharacter.strength],
+                              ['AGILITÉ', selectedCharacter.agility],
                               ['DEXTÉRITÉ', selectedCharacter.dexterity],
-                              ['INTELLIGENCE', selectedCharacter.intelligence],
-                              ['DÉFENSE', selectedCharacter.defense],
+                              ['RÉSISTANCE', selectedCharacter.resistance],
+                              ['CHARISME', selectedCharacter.charisma],
                             ].map(([label, value]) => (
                               <div className="stat-box" key={label}>
                                 <span>{label}</span>
@@ -1085,11 +1105,12 @@ export default function App() {
                           <p className="muted">{role.description || 'Aucune description.'}</p>
                           <div className="stat-grid">
                             {[
-                              ['PV', role.hp + '/' + role.max_hp],
+                              ['PV MAX', role.max_hp],
                               ['FORCE', role.strength],
+                              ['AGILITÉ', role.agility],
                               ['DEXTÉRITÉ', role.dexterity],
-                              ['INTELLIGENCE', role.intelligence],
-                              ['DÉFENSE', role.defense],
+                              ['RÉSISTANCE', role.resistance],
+                              ['CHARISME', role.charisma],
                             ].map(([label, value]) => (
                               <div className="stat-box" key={label}>
                                 <span>{label}</span>
@@ -1385,55 +1406,78 @@ export default function App() {
           }}
         >
           <form onSubmit={saveCharacter}>
-            <Field label="Nom du personnage">
-              <input name="name" required maxLength={60} defaultValue={editingCharacter?.name} />
+            <Field label="Nom">
+              <input
+                name="last_name"
+                required
+                maxLength={60}
+                defaultValue={editingCharacter?.last_name ?? ''}
+              />
             </Field>
-            <Field label="Histoire / description">
-              <textarea name="description" rows={3} defaultValue={editingCharacter?.description} />
+            <Field label="Prénom">
+              <input
+                name="first_name"
+                required
+                maxLength={60}
+                defaultValue={editingCharacter?.first_name ?? ''}
+              />
             </Field>
-            <div className="form-grid">
-              <Field label="Rôle / archétype">
-                <select
-                  name="role_id"
-                  defaultValue={editingCharacter?.role_id ?? ''}
-                  onChange={(e) => {
-                    const role = roles.find((entry) => entry.id === Number(e.currentTarget.value))
-                    const form = e.currentTarget.form
-                    if (!role || !form) return
-                    ;(
-                      ['hp', 'max_hp', 'strength', 'dexterity', 'intelligence', 'defense'] as const
-                    ).forEach((key) => {
-                      const field = form.elements.namedItem(key) as HTMLInputElement | null
-                      if (field) field.value = String(role[key])
-                    })
-                  }}
-                >
-                  <option value="">Aucun rôle</option>
-                  {roles.map((role) => (
-                    <option value={role.id} key={role.id}>
-                      {role.name}
-                    </option>
-                  ))}
-                </select>
+            <Field label="Classe">
+              <select
+                name="role_id"
+                required
+                defaultValue={editingCharacter?.role_id ?? ''}
+                onChange={(e) => {
+                  const role = roles.find((entry) => entry.id === Number(e.currentTarget.value))
+                  const form = e.currentTarget.form
+                  if (!role || !form) return
+                  ;(
+                    ['max_hp', 'strength', 'agility', 'dexterity', 'resistance', 'charisma'] as const
+                  ).forEach((key) => {
+                    const field = form.elements.namedItem(key) as HTMLInputElement | null
+                    if (field) field.value = String(role[key])
+                  })
+                  const hpField = form.elements.namedItem('hp') as HTMLInputElement | null
+                  if (hpField && !editingCharacter) hpField.value = String(role.max_hp)
+                }}
+              >
+                <option value="" disabled>Choisir une classe</option>
+                {roles.map((role) => (
+                  <option value={role.id} key={role.id}>{role.name}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Description / Histoire">
+              <textarea name="description" rows={3} defaultValue={editingCharacter?.description ?? ''} />
+            </Field>
+            <div className="form-grid character-form-stats">
+              <Field label="Points de vies max">
+                <input name="max_hp" type="number" readOnly defaultValue={editingCharacter?.max_hp ?? roles.find((role) => role.id === editingCharacter?.role_id)?.max_hp ?? 0} />
+              </Field>
+              <Field label="Points de vie actuels">
+                <input name="hp" type="number" min="0" max="9999" required defaultValue={editingCharacter?.hp ?? 0} />
+              </Field>
+              <Field label="Niveau">
+                <input name="level" type="number" min="1" max="9999" required defaultValue={editingCharacter?.level ?? 1} />
+              </Field>
+              <Field label="Expérience">
+                <input name="experience" type="number" min="0" max="999999999" required defaultValue={editingCharacter?.experience ?? 0} />
               </Field>
               {(
                 [
-                  ['hp', 'PV actuels', editingCharacter?.hp ?? 20],
-                  ['max_hp', 'PV maximum', editingCharacter?.max_hp ?? 20],
-                  ['strength', 'Force', editingCharacter?.strength ?? 10],
-                  ['dexterity', 'Dextérité', editingCharacter?.dexterity ?? 10],
-                  ['intelligence', 'Intelligence', editingCharacter?.intelligence ?? 10],
-                  ['defense', 'Défense', editingCharacter?.defense ?? 10],
+                  ['strength', 'Force'],
+                  ['agility', 'Agilité'],
+                  ['dexterity', 'Dextérité'],
+                  ['resistance', 'Résistance'],
+                  ['charisma', 'Charisme'],
                 ] as const
-              ).map(([name, label, value]) => (
+              ).map(([name, label]) => (
                 <Field label={label} key={name}>
                   <input
                     name={name}
                     type="number"
-                    min="0"
-                    max="9999"
-                    required
-                    defaultValue={value}
+                    readOnly
+                    defaultValue={editingCharacter?.[name] ?? 0}
                   />
                 </Field>
               ))}
@@ -1442,11 +1486,14 @@ export default function App() {
               <button
                 type="button"
                 className="secondary-button"
-                onClick={() => setShowCharacterForm(false)}
+                onClick={() => {
+                  setShowCharacterForm(false)
+                  setEditingCharacter(null)
+                }}
               >
                 Annuler
               </button>
-              <button className="primary-button">
+              <button className="primary-button" disabled={roles.length === 0}>
                 <Save size={15} /> Enregistrer
               </button>
             </div>
@@ -1536,12 +1583,12 @@ export default function App() {
               <div className="form-grid">
                 {(
                   [
-                    ['hp', 'PV actuels'],
-                    ['max_hp', 'PV maximum'],
+                    ['max_hp', 'Points de vies max'],
                     ['strength', 'Force'],
+                    ['agility', 'Agilité'],
                     ['dexterity', 'Dextérité'],
-                    ['intelligence', 'Intelligence'],
-                    ['defense', 'Défense'],
+                    ['resistance', 'Résistance'],
+                    ['charisma', 'Charisme'],
                   ] as const
                 ).map(([name, label]) => (
                   <Field label={label} key={name}>
