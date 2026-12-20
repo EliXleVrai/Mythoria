@@ -327,14 +327,33 @@ export default function App() {
   async function saveCharacter(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!supabase || !selectedCampaign || !user) return
+    if (editingCharacter && !isGameMaster)
+      return flash('Seul le maître du jeu peut modifier un personnage pendant la session.')
+
     const f = new FormData(e.currentTarget)
-    const roleId = Number(f.get('role_id'))
+    const roleId = editingCharacter ? editingCharacter.role_id : Number(f.get('role_id'))
     const role = roles.find((entry) => entry.id === roleId)
     if (!role) return flash('Choisis une classe valide.')
+
     const lastName = String(f.get('last_name')).trim()
     const firstName = String(f.get('first_name')).trim()
-    const maxHp = role.max_hp
-    const currentHp = editingCharacter ? Math.min(maxHp, Math.max(0, Number(f.get('hp')))) : maxHp
+    const gmEdit = !!editingCharacter && isGameMaster
+    const maxHp = gmEdit ? Math.max(1, Number(f.get('max_hp'))) : role.max_hp
+    const stats = gmEdit
+      ? {
+          strength: Number(f.get('strength')),
+          agility: Number(f.get('agility')),
+          dexterity: Number(f.get('dexterity')),
+          resistance: Number(f.get('resistance')),
+          charisma: Number(f.get('charisma')),
+        }
+      : {
+          strength: role.strength,
+          agility: role.agility,
+          dexterity: role.dexterity,
+          resistance: role.resistance,
+          charisma: role.charisma,
+        }
     const payload = {
       campaign_id: selectedCampaign.id,
       user_id: editingCharacter?.user_id ?? user.id,
@@ -342,17 +361,13 @@ export default function App() {
       last_name: lastName,
       first_name: firstName,
       description: String(f.get('description')).trim(),
-      hp: currentHp,
+      hp: gmEdit ? Math.min(maxHp, Math.max(0, Number(f.get('hp')))) : maxHp,
       max_hp: maxHp,
-      level: editingCharacter ? Math.max(1, Number(f.get('level'))) : 1,
-      experience: editingCharacter ? Math.max(0, Number(f.get('experience'))) : 0,
-      strength: role.strength,
-      agility: role.agility,
-      dexterity: role.dexterity,
-      resistance: role.resistance,
-      charisma: role.charisma,
-      intelligence: role.charisma,
-      defense: role.resistance,
+      level: gmEdit ? Math.max(1, Number(f.get('level'))) : 1,
+      experience: gmEdit ? Math.max(0, Number(f.get('experience'))) : 0,
+      ...stats,
+      intelligence: stats.charisma,
+      defense: stats.resistance,
       role_id: role.id,
     }
     const result = editingCharacter
@@ -361,12 +376,13 @@ export default function App() {
     if (result.error) return flash(result.error.message)
     setShowCharacterForm(false)
     setEditingCharacter(null)
-    await loadData()
-    flash('Personnage enregistré.')
+    await loadData(false)
+    flash(editingCharacter ? 'Personnage modifié par le maître du jeu.' : 'Personnage créé.')
   }
   async function saveItem(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!supabase || !selectedCharacter) return
+    if (!supabase || !selectedCharacter || !isGameMaster)
+      return flash('Seul le maître du jeu peut gérer les inventaires pendant une session.')
     const f = new FormData(e.currentTarget)
     const itemId = Number(f.get('item_id'))
     const quantity = Math.max(1, Number(f.get('quantity')))
@@ -445,7 +461,8 @@ export default function App() {
     await loadData(false)
   }
   async function deleteItem(id: string) {
-    if (!supabase || !confirm('Retirer cet objet de l’inventaire ?')) return
+    if (!supabase || !isGameMaster) return flash('Action réservée au maître du jeu pendant une session.')
+    if (!confirm('Retirer cet objet de l’inventaire ?')) return
     const { error } = await supabase.from('inventory_items').delete().eq('id', id)
     if (error) flash(error.message)
     else await loadData()
@@ -458,6 +475,101 @@ export default function App() {
       setSelectedCharacter(null)
       await loadData()
     }
+  }
+
+  async function createRoom(campaign: Campaign) {
+    if (!supabase || !isAdmin || !user) return
+    const active = rooms.find(
+      (room) => room.campaign_id === campaign.id && room.status !== 'finished',
+    )
+    if (active) return flash('Une salle est déjà ouverte ou en cours pour cette campagne.')
+    const { error } = await supabase.from('game_rooms').insert({
+      campaign_id: campaign.id,
+      created_by: user.id,
+      status: 'open',
+    })
+    if (error) return flash(error.message)
+    setSelectedCampaign(campaign)
+    setPage('character')
+    await loadData(false)
+    flash('Salle créée. Les joueurs peuvent maintenant la rejoindre.')
+  }
+
+  async function joinRoom(room: GameRoom) {
+    if (!supabase || !user) return
+    const character = characters.find(
+      (entry) => entry.campaign_id === room.campaign_id && entry.user_id === user.id,
+    )
+    if (!character) return flash('Crée d’abord ton personnage pour rejoindre cette salle.')
+    const { error } = await supabase.from('game_room_players').insert({
+      room_id: room.id,
+      user_id: user.id,
+      character_id: character.id,
+    })
+    if (error) return flash(error.message)
+    setSelectedRoom(room)
+    await loadData(false)
+    flash('Tu as rejoint la salle. En attente du maître du jeu.')
+  }
+
+  async function startRoom(room: GameRoom) {
+    if (!supabase || !isAdmin || room.status !== 'open') return
+    const { error } = await supabase
+      .from('game_rooms')
+      .update({ status: 'running', started_at: new Date().toISOString() })
+      .eq('id', room.id)
+      .eq('status', 'open')
+    if (error) return flash(error.message)
+    setSelectedRoom({ ...room, status: 'running' })
+    await loadData(false)
+    setPage('session')
+    flash('La session est lancée.')
+  }
+
+  async function finishRoom(room: GameRoom) {
+    if (!supabase || !isAdmin || room.status !== 'running') return
+    if (!confirm('Terminer cette session ? Les joueurs ne pourront plus rejoindre la salle.'))
+      return
+    const { error } = await supabase
+      .from('game_rooms')
+      .update({ status: 'finished', finished_at: new Date().toISOString() })
+      .eq('id', room.id)
+    if (error) return flash(error.message)
+    setSelectedRoom({ ...room, status: 'finished' })
+    await loadData(false)
+    setPage('character')
+    flash('La session est terminée.')
+  }
+
+  function enterSession(room: GameRoom) {
+    setSelectedRoom(room)
+    setSelectedCampaign(campaigns.find((campaign) => campaign.id === room.campaign_id) ?? null)
+    setPage('session')
+  }
+
+  async function toggleCharacterHidden(character: Character) {
+    if (!supabase || !isGameMaster) return
+    const { error } = await supabase
+      .from('characters')
+      .update({ is_hidden: !character.is_hidden })
+      .eq('id', character.id)
+    if (error) return flash(error.message)
+    await loadData(false)
+    flash(character.is_hidden ? 'Fiche à nouveau visible.' : 'Fiche cachée aux autres joueurs.')
+  }
+
+  function editSessionCharacter(character: Character) {
+    if (!isGameMaster) return
+    setSelectedCharacter(character)
+    setEditingCharacter(character)
+    setShowCharacterForm(true)
+  }
+
+  function manageSessionInventory(character: Character, item: Item | null = null) {
+    if (!isGameMaster) return
+    setSelectedCharacter(character)
+    setEditingItem(item)
+    setItemForm(true)
   }
 
   if (!supabase)
