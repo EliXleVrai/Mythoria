@@ -2234,3 +2234,77 @@ body {
       border-color 160ms ease;
   }
 }
+
+
+/* Animations de révélation des cartes */
+.roll-cards {
+  perspective: 1100px;
+}
+.roll-card {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.roll-card.revealed.reveal-normal {
+  animation: cardRevealNormal 780ms cubic-bezier(0.2, 0.78, 0.25, 1) both;
+}
+.roll-card.revealed.reveal-critical {
+  animation: cardRevealCritical 1450ms cubic-bezier(0.16, 0.84, 0.24, 1) both;
+  z-index: 2;
+}
+@keyframes cardRevealNormal {
+  0% {
+    opacity: 0.72;
+    transform: rotateY(0deg) scale(0.94);
+    filter: brightness(0.8);
+  }
+  42% {
+    transform: rotateY(92deg) scale(1.06);
+    filter: brightness(1.35);
+  }
+  58% {
+    transform: rotateY(92deg) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+    filter: brightness(1);
+  }
+}
+@keyframes cardRevealCritical {
+  0% {
+    opacity: 0.65;
+    transform: rotateY(0deg) scale(0.88) rotate(-2deg);
+    filter: brightness(0.7);
+    box-shadow: 0 0 0 rgba(115, 160, 255, 0);
+  }
+  28% {
+    transform: rotateY(100deg) scale(1.12) rotate(2deg);
+    filter: brightness(1.8);
+    box-shadow: 0 0 28px rgba(130, 170, 255, 0.85);
+  }
+  46% {
+    transform: rotateY(180deg) scale(1.16) rotate(-1deg);
+    filter: brightness(2.1);
+    box-shadow: 0 0 42px rgba(164, 190, 255, 0.95);
+  }
+  62% {
+    transform: rotateY(260deg) scale(1.1) rotate(1deg);
+    filter: brightness(1.55);
+    box-shadow: 0 0 32px rgba(130, 170, 255, 0.75);
+  }
+  82% {
+    transform: rotateY(340deg) scale(1.04);
+    filter: brightness(1.2);
+  }
+  100% {
+    transform: rotateY(360deg) scale(1);
+    filter: brightness(1);
+    box-shadow: 0 0 28px rgba(86, 130, 255, 0.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll-card.revealed.reveal-normal,
+  .roll-card.revealed.reveal-critical {
+    animation: none;
+  }
+}
