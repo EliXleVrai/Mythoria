@@ -1,6 +1,7 @@
 -- Migration Mythoria : jets de cartes à 8, 20 ou 50.
 -- À exécuter après database/card-roll-system.sql.
 alter table public.game_rolls add column if not exists roll_type text not null default '20';
+alter table public.game_rolls alter column target_character_id drop not null;
 alter table public.game_rolls drop constraint if exists game_rolls_roll_type_check;
 alter table public.game_rolls add constraint game_rolls_roll_type_check check(roll_type in('8','20','50'));
 alter table public.game_rolls drop constraint if exists game_rolls_card_index_check;
@@ -19,6 +20,7 @@ begin
 if not public.mythoria_is_admin() then raise exception 'Seul le maître du jeu peut préparer un jet.';end if;
 if not exists(select 1 from public.game_rooms where id=p_room_id and status='running') then raise exception 'La salle doit être en cours pour préparer un jet.';end if;
 if p_roll_type not in('8','20','50') then raise exception 'Version de jet invalide.';end if;
+if p_roll_type <> '8' and p_stat_key not in('strength','agility','dexterity','resistance','charisma') then raise exception 'Statistique invalide.';end if;
 if p_roll_type <> '8' and p_character_id is null then raise exception 'Choisis le joueur qui doit lancer les cartes.';end if;
 if p_character_id is not null then
   select c.user_id,case p_stat_key when 'strength' then c.strength when 'agility' then c.agility when 'dexterity' then c.dexterity when 'resistance' then c.resistance when 'charisma' then c.charisma end,
