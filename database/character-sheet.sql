@@ -17,7 +17,7 @@ update public.characters
 set last_name = case when last_name = '' then name else last_name end,
     resistance = defense,
     charisma = intelligence
-where last_name = '' or resistance = 10 or charisma = 10;
+where last_name = '';
 
 -- Nouvelles statistiques attribuées aux classes.
 alter table public.role_catalog
@@ -29,7 +29,7 @@ alter table public.role_catalog
 update public.role_catalog
 set resistance = defense,
     charisma = intelligence
-where resistance = 10 or charisma = 10;
+where resistance = 10 and charisma = 10;
 
 -- Les anciennes colonnes intelligence et defense restent présentes pour
 -- assurer la compatibilité avec les données et anciennes versions du site.
