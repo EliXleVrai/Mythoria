@@ -2759,7 +2759,6 @@ body::before {
   overflow-wrap: anywhere;
 }
 
-
 /* Bandeau supérieur de la page campagne : harmonisé avec le thème galactique. */
 .campaign-hero {
   background:
@@ -2767,7 +2766,9 @@ body::before {
     linear-gradient(120deg, #1c3154 0%, #142442 58%, #101d35 100%) !important;
   border: 1px solid #405982 !important;
   color: #edf3ff !important;
-  box-shadow: inset 0 1px 0 rgba(220, 232, 255, 0.06), 0 12px 30px rgba(3, 10, 25, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 232, 255, 0.06),
+    0 12px 30px rgba(3, 10, 25, 0.2);
 }
 .campaign-hero .eyebrow {
   color: #c7d9ff !important;
