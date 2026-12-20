@@ -1659,3 +1659,42 @@ body {
     margin-top: -10px;
   }
 }
+
+
+/* Nouvelle fiche de personnage */
+.character-description > p {
+  margin: 0 0 16px;
+  white-space: pre-wrap;
+}
+.character-progression {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 12px 0 18px;
+  border-bottom: 1px solid #e5dfd3;
+  color: #777267;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+.character-progression span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.character-progression strong {
+  color: #8b642f;
+  font-size: 14px;
+}
+.sheet-card .stat-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.character-form-stats input[readonly] {
+  background: #eee9df;
+  color: #776b56;
+  cursor: not-allowed;
+}
+@media (max-width: 720px) {
+  .sheet-card .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
