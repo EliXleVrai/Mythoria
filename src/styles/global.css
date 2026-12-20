@@ -1697,3 +1697,189 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* Salles et sessions de jeu */
+.room-panel {
+  margin: 28px 0;
+  padding: 22px;
+  border: 1px solid var(--line, #e5dfd3);
+  border-radius: 14px;
+  background: var(--panel, #fffdf8);
+}
+.room-panel-heading,
+.room-row,
+.session-roster-heading,
+.session-character-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.room-panel-heading h2,
+.session-roster-heading h2 {
+  margin: 4px 0;
+}
+.room-panel-heading .muted,
+.room-row-copy span {
+  font-size: 13px;
+}
+.room-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.room-row {
+  padding: 13px 14px;
+  border: 1px solid var(--line, #e5dfd3);
+  border-radius: 10px;
+  background: rgba(255,255,255,.55);
+}
+.room-status-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 10px;
+  color: #94703b;
+  background: #f3ecdf;
+}
+.room-row-copy {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.room-row-copy strong {
+  color: var(--text, #292720);
+}
+.room-row-copy span,
+.room-empty,
+.room-waiting {
+  color: var(--muted, #777267);
+}
+.room-waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+.session-heading {
+  align-items: center;
+}
+.session-roster-heading {
+  margin: 28px 0 16px;
+}
+.gm-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid #d9c49e;
+  border-radius: 20px;
+  color: #8b642f;
+  background: #f8f1e5;
+  font-size: 11px;
+  font-weight: 700;
+}
+.session-character-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.session-character-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--line, #e5dfd3);
+  border-radius: 14px;
+  background: var(--panel, #fffdf8);
+  box-shadow: 0 8px 24px rgba(50, 39, 20, .04);
+}
+.session-character-head h3 {
+  margin: 4px 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 23px;
+  color: var(--text, #292720);
+}
+.session-character-head .eyebrow {
+  margin: 0;
+}
+.session-character-actions {
+  display: flex;
+  gap: 5px;
+}
+.session-description {
+  margin: 18px 0;
+  color: var(--muted, #777267);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+.session-progression {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line, #e5dfd3);
+  border-bottom: 1px solid var(--line, #e5dfd3);
+  color: var(--muted, #777267);
+  font-size: 9px;
+  letter-spacing: .8px;
+}
+.session-progression span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.session-progression strong {
+  color: #8b642f;
+  font-size: 13px;
+}
+.hidden-note {
+  color: #9b653d !important;
+}
+.session-character-card .hp-block {
+  margin: 18px 0;
+}
+.session-character-card .stat-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.session-inventory {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line, #e5dfd3);
+}
+.session-inventory .inventory-heading {
+  margin-bottom: 10px;
+}
+@media (max-width: 900px) {
+  .session-character-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .room-panel {
+    padding: 16px;
+  }
+  .room-panel-heading,
+  .room-row {
+    align-items: flex-start;
+  }
+  .room-row {
+    flex-wrap: wrap;
+  }
+  .room-row-copy {
+    flex-basis: calc(100% - 60px);
+  }
+  .room-row > button,
+  .room-row > .room-waiting {
+    margin-left: 52px;
+  }
+  .session-character-card {
+    padding: 16px;
+  }
+  .session-character-card .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
