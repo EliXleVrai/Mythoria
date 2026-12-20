@@ -2238,7 +2238,7 @@ export default function App() {
                             .map((item) => (
                               <div className="admin-inventory-item" key={item.id}>
                                 <span>
-                                  {item.name} ×{item.quantity}
+                                  {item.item_catalog?.[0]?.name ?? 'Objet'} ×{item.quantity}
                                 </span>
                                 <button
                                   className="tiny-action"
