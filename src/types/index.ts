@@ -55,3 +55,21 @@ export type Profile = {
   display_name: string | null
   avatar_url: string | null
 }
+
+export type GameRoom = {
+  id: string
+  campaign_id: string
+  created_by: string
+  status: 'open' | 'running' | 'finished'
+  created_at: string
+  started_at: string | null
+  finished_at: string | null
+}
+
+export type GameRoomPlayer = {
+  id: string
+  room_id: string
+  user_id: string
+  character_id: string
+  joined_at: string
+}
