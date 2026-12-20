@@ -1321,7 +1321,7 @@ export default function App() {
                                   currentRoll.target_user_id === user.id
                                 return (
                                   <button
-                                    className={`roll-card ${revealed ? 'revealed' : ''} ${canDraw ? 'selectable' : ''}`}
+                                    className={`roll-card ${revealed ? `revealed reveal-${currentRoll.outcome === 'critical_success' || currentRoll.outcome === 'critical_failure' ? 'critical' : 'normal'}` : ''} ${canDraw ? 'selectable' : ''}`}
                                     key={cardIndex}
                                     onClick={() => void drawCard(cardIndex)}
                                     disabled={!canDraw || !!revealed}
