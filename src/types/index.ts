@@ -18,10 +18,13 @@ export type Character = {
   max_hp: number
   level: number
   experience: number
+  gold: number
   strength: number
   agility: number
   dexterity: number
   resistance: number
+  intelligence: number
+  perception: number
   charisma: number
   role_id: number | null
   is_hidden: boolean
@@ -39,6 +42,8 @@ export type Role = {
   agility: number
   dexterity: number
   resistance: number
+  intelligence: number
+  perception: number
   charisma: number
 }
 
@@ -82,7 +87,7 @@ export type GameRoll = {
   created_by: string
   target_character_id: string | null
   target_user_id: string
-  stat_key: 'strength' | 'agility' | 'dexterity' | 'resistance' | 'charisma'
+  stat_key: 'strength' | 'agility' | 'dexterity' | 'resistance' | 'intelligence' | 'perception' | 'charisma'
   stat_label: string
   stat_value: number
   modifier: number
