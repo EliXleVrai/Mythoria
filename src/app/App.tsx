@@ -177,39 +177,45 @@ export default function App() {
         void loadData(false)
       })
     })
-    channel.on('postgres_changes', { event: '*', schema: 'public', table: 'game_rolls' }, (payload) => {
-      if (payload.eventType === 'DELETE') {
-        const deleted = payload.old as Partial<GameRoll>
-        setGameRolls((current) => current.filter((roll) => roll.id !== deleted.id))
-        return
-      }
-      const updated = payload.new as GameRoll
-      if (!updated?.id) return
-      setGameRolls((current) =>
-        [updated, ...current.filter((roll) => roll.id !== updated.id)].slice(0, 30),
-      )
-    })
-    channel.on('postgres_changes', { event: '*', schema: 'public', table: 'game_roll_cards' }, (payload) => {
-      if (payload.eventType === 'DELETE') {
-        const deleted = payload.old as Partial<GameRollCard>
-        setRevealedRollCards((current) =>
-          current.filter(
-            (card) =>
-              card.roll_id !== deleted.roll_id || card.card_index !== deleted.card_index,
-          ),
+    channel.on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'game_rolls' },
+      (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const deleted = payload.old as Partial<GameRoll>
+          setGameRolls((current) => current.filter((roll) => roll.id !== deleted.id))
+          return
+        }
+        const updated = payload.new as GameRoll
+        if (!updated?.id) return
+        setGameRolls((current) =>
+          [updated, ...current.filter((roll) => roll.id !== updated.id)].slice(0, 30),
         )
-        return
-      }
-      const updated = payload.new as GameRollCard
-      if (!updated?.roll_id || !updated.revealed_at) return
-      setRevealedRollCards((current) => [
-        updated,
-        ...current.filter(
-          (card) =>
-            card.roll_id !== updated.roll_id || card.card_index !== updated.card_index,
-        ),
-      ])
-    })
+      },
+    )
+    channel.on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'game_roll_cards' },
+      (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const deleted = payload.old as Partial<GameRollCard>
+          setRevealedRollCards((current) =>
+            current.filter(
+              (card) => card.roll_id !== deleted.roll_id || card.card_index !== deleted.card_index,
+            ),
+          )
+          return
+        }
+        const updated = payload.new as GameRollCard
+        if (!updated?.roll_id || !updated.revealed_at) return
+        setRevealedRollCards((current) => [
+          updated,
+          ...current.filter(
+            (card) => card.roll_id !== updated.roll_id || card.card_index !== updated.card_index,
+          ),
+        ])
+      },
+    )
     channel.subscribe((status) => {
       if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
         console.warn('Mythoria Realtime indisponible :', status)
