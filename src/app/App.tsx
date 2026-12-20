@@ -668,9 +668,7 @@ export default function App() {
         .filter((character): character is Character => !!character)
     : []
   const canAccessSession =
-    !!selectedRoom &&
-    selectedRoom.status === 'running' &&
-    (isAdmin || isRoomParticipant)
+    !!selectedRoom && selectedRoom.status === 'running' && (isAdmin || isRoomParticipant)
 
   return (
     <div className="app-shell">
@@ -883,7 +881,10 @@ export default function App() {
                         </p>
                       </div>
                       {isAdmin && !campaignRooms.some((room) => room.status !== 'finished') && (
-                        <button className="primary-button" onClick={() => void createRoom(selectedCampaign)}>
+                        <button
+                          className="primary-button"
+                          onClick={() => void createRoom(selectedCampaign)}
+                        >
                           <Plus size={15} /> Créer une salle
                         </button>
                       )}
@@ -928,12 +929,16 @@ export default function App() {
                                 </span>
                               </div>
                               {room.status === 'open' && isAdmin && (
-                                <button className="primary-button" onClick={() => void startRoom(room)}>
+                                <button
+                                  className="primary-button"
+                                  onClick={() => void startRoom(room)}
+                                >
                                   <Play size={14} /> Lancer
                                 </button>
                               )}
-                              {room.status === 'open' && !isAdmin && (
-                                joined ? (
+                              {room.status === 'open' &&
+                                !isAdmin &&
+                                (joined ? (
                                   <span className="room-waiting">Inscrit</span>
                                 ) : (
                                   <button
@@ -943,15 +948,19 @@ export default function App() {
                                   >
                                     <Users size={14} /> Rejoindre
                                   </button>
-                                )
-                              )}
+                                ))}
                               {room.status === 'running' && (isAdmin || joined) && (
-                                <button className="primary-button" onClick={() => enterSession(room)}>
+                                <button
+                                  className="primary-button"
+                                  onClick={() => enterSession(room)}
+                                >
                                   <DoorOpen size={14} /> Entrer
                                 </button>
                               )}
                               {room.status === 'running' && !isAdmin && !joined && (
-                                <span className="room-waiting"><Lock size={13} /> Fermée</span>
+                                <span className="room-waiting">
+                                  <Lock size={13} /> Fermée
+                                </span>
                               )}
                               {room.status === 'finished' && (
                                 <span className="room-waiting">Terminée</span>
@@ -980,7 +989,9 @@ export default function App() {
                           )}
                         </div>
                         {isGameMaster && (
-                          <span className="gm-indicator"><Crown size={13} /> Maître du jeu</span>
+                          <span className="gm-indicator">
+                            <Crown size={13} /> Maître du jeu
+                          </span>
                         )}
                       </div>
                       <div className="character-layout">
@@ -1086,10 +1097,7 @@ export default function App() {
               )}
               {page === 'session' && selectedRoom && selectedCampaign && (
                 <>
-                  <button
-                    className="back-button"
-                    onClick={() => setPage('character')}
-                  >
+                  <button className="back-button" onClick={() => setPage('character')}>
                     <ArrowLeft size={15} /> Retour à la campagne
                   </button>
                   <div className="page-heading session-heading">
@@ -1128,7 +1136,11 @@ export default function App() {
                             {sessionCharacters.length} personnage(s) dans la salle
                           </p>
                         </div>
-                        {isGameMaster && <span className="gm-indicator"><Crown size={14} /> Maître du jeu</span>}
+                        {isGameMaster && (
+                          <span className="gm-indicator">
+                            <Crown size={14} /> Maître du jeu
+                          </span>
+                        )}
                       </div>
                       {sessionCharacters.length === 0 ? (
                         <div className="empty-state">
@@ -1143,10 +1155,12 @@ export default function App() {
                               (item) => item.character_id === character.id,
                             )
                             const roleName =
-                              roles.find((role) => role.id === character.role_id)?.name ?? 'Classe inconnue'
+                              roles.find((role) => role.id === character.role_id)?.name ??
+                              'Classe inconnue'
                             const characterName =
-                              [character.last_name, character.first_name].filter(Boolean).join(' ') ||
-                              character.name
+                              [character.last_name, character.first_name]
+                                .filter(Boolean)
+                                .join(' ') || character.name
                             return (
                               <article className="session-character-card" key={character.id}>
                                 <div className="session-character-head">
@@ -1154,7 +1168,9 @@ export default function App() {
                                     <p className="eyebrow">{roleName}</p>
                                     <h3>{characterName}</h3>
                                     <span className="muted">
-                                      {character.user_id === user.id ? 'Ton personnage' : 'Membre du groupe'}
+                                      {character.user_id === user.id
+                                        ? 'Ton personnage'
+                                        : 'Membre du groupe'}
                                     </span>
                                   </div>
                                   {isGameMaster && (
@@ -1168,10 +1184,18 @@ export default function App() {
                                       </button>
                                       <button
                                         className="tiny-action"
-                                        title={character.is_hidden ? 'Rendre visible' : 'Cacher aux joueurs'}
+                                        title={
+                                          character.is_hidden
+                                            ? 'Rendre visible'
+                                            : 'Cacher aux joueurs'
+                                        }
                                         onClick={() => void toggleCharacterHidden(character)}
                                       >
-                                        {character.is_hidden ? <Eye size={15} /> : <EyeOff size={15} />}
+                                        {character.is_hidden ? (
+                                          <Eye size={15} />
+                                        ) : (
+                                          <EyeOff size={15} />
+                                        )}
                                       </button>
                                     </div>
                                   )}
@@ -1180,14 +1204,24 @@ export default function App() {
                                   {character.description || 'Aucune histoire renseignée.'}
                                 </p>
                                 <div className="session-progression">
-                                  <span>NIVEAU <strong>{character.level}</strong></span>
-                                  <span>EXPÉRIENCE <strong>{character.experience}</strong></span>
-                                  {character.is_hidden && isGameMaster && <span className="hidden-note"><EyeOff size={12} /> Cachée aux joueurs</span>}
+                                  <span>
+                                    NIVEAU <strong>{character.level}</strong>
+                                  </span>
+                                  <span>
+                                    EXPÉRIENCE <strong>{character.experience}</strong>
+                                  </span>
+                                  {character.is_hidden && isGameMaster && (
+                                    <span className="hidden-note">
+                                      <EyeOff size={12} /> Cachée aux joueurs
+                                    </span>
+                                  )}
                                 </div>
                                 <div className="hp-block">
                                   <div className="hp-label">
                                     <span>POINTS DE VIE</span>
-                                    <strong>{character.hp} / {character.max_hp}</strong>
+                                    <strong>
+                                      {character.hp} / {character.max_hp}
+                                    </strong>
                                   </div>
                                   <div className="hp-track">
                                     <div
@@ -1213,7 +1247,9 @@ export default function App() {
                                 </div>
                                 <div className="session-inventory">
                                   <div className="inventory-heading">
-                                    <div className="card-kicker"><Package size={14} /> INVENTAIRE</div>
+                                    <div className="card-kicker">
+                                      <Package size={14} /> INVENTAIRE
+                                    </div>
                                     {isGameMaster && (
                                       <button
                                         className="icon-button"
@@ -1228,10 +1264,18 @@ export default function App() {
                                     <div className="item-list">
                                       {characterItems.map((item) => (
                                         <div className="item-row" key={item.id}>
-                                          <div className="item-glyph"><Package size={15} /></div>
+                                          <div className="item-glyph">
+                                            <Package size={15} />
+                                          </div>
                                           <div className="item-copy">
-                                            <strong>{item.item_catalog?.[0]?.name ?? `Objet #${item.item_id}`}</strong>
-                                            <span>{item.item_catalog?.[0]?.description || 'Sans description'}</span>
+                                            <strong>
+                                              {item.item_catalog?.[0]?.name ??
+                                                `Objet #${item.item_id}`}
+                                            </strong>
+                                            <span>
+                                              {item.item_catalog?.[0]?.description ||
+                                                'Sans description'}
+                                            </span>
                                           </div>
                                           <span className="item-quantity">×{item.quantity}</span>
                                           {isGameMaster && (
@@ -1239,7 +1283,9 @@ export default function App() {
                                               <button
                                                 className="tiny-action"
                                                 title="Modifier la quantité"
-                                                onClick={() => manageSessionInventory(character, item)}
+                                                onClick={() =>
+                                                  manageSessionInventory(character, item)
+                                                }
                                               >
                                                 <Pencil size={13} />
                                               </button>
