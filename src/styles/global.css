@@ -3178,7 +3178,6 @@ body::before {
   box-shadow: 0 0 14px rgba(190, 145, 65, 0.1);
 }
 
-
 /* Outils d’inventaire accessibles depuis la liste des personnages en administration. */
 .admin-character-inventory {
   grid-column: 2 / -1;

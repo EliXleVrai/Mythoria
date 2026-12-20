@@ -480,7 +480,9 @@ export default function App() {
     e.preventDefault()
     const adminEditing = isAdmin && page === 'admin'
     if (!supabase || !selectedCharacter || (!isGameMaster && !adminEditing))
-      return flash('La gestion des inventaires est réservée au maître du jeu ou à l’administration.')
+      return flash(
+        'La gestion des inventaires est réservée au maître du jeu ou à l’administration.',
+      )
     const f = new FormData(e.currentTarget)
     const itemId = Number(f.get('item_id'))
     const quantity = Math.max(1, Number(f.get('quantity')))
@@ -2216,24 +2218,44 @@ export default function App() {
                         >
                           Voir la fiche <ChevronRight size={13} />
                         </button>
-                        <button className="tiny-action" title="Modifier la fiche" onClick={() => editAdminCharacter(ch)}>
+                        <button
+                          className="tiny-action"
+                          title="Modifier la fiche"
+                          onClick={() => editAdminCharacter(ch)}
+                        >
                           <Pencil size={15} />
                         </button>
-                        <button className="tiny-action" title="Ajouter un objet à l’inventaire" onClick={() => manageAdminInventory(ch)}>
+                        <button
+                          className="tiny-action"
+                          title="Ajouter un objet à l’inventaire"
+                          onClick={() => manageAdminInventory(ch)}
+                        >
                           <Package size={15} />
                         </button>
                         <div className="admin-character-inventory">
-                          {items.filter((item) => item.character_id === ch.id).map((item) => (
-                            <div className="admin-inventory-item" key={item.id}>
-                              <span>{item.name} ×{item.quantity}</span>
-                              <button className="tiny-action" title="Modifier l’objet" onClick={() => manageAdminInventory(ch, item)}>
-                                <Pencil size={13} />
-                              </button>
-                              <button className="tiny-action" title="Retirer l’objet" onClick={() => void deleteItem(item.id)}>
-                                <Trash2 size={13} />
-                              </button>
-                            </div>
-                          ))}
+                          {items
+                            .filter((item) => item.character_id === ch.id)
+                            .map((item) => (
+                              <div className="admin-inventory-item" key={item.id}>
+                                <span>
+                                  {item.name} ×{item.quantity}
+                                </span>
+                                <button
+                                  className="tiny-action"
+                                  title="Modifier l’objet"
+                                  onClick={() => manageAdminInventory(ch, item)}
+                                >
+                                  <Pencil size={13} />
+                                </button>
+                                <button
+                                  className="tiny-action"
+                                  title="Retirer l’objet"
+                                  onClick={() => void deleteItem(item.id)}
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </div>
+                            ))}
                           {items.every((item) => item.character_id !== ch.id) && (
                             <span className="muted admin-inventory-empty">Inventaire vide</span>
                           )}
