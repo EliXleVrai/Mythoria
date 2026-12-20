@@ -27,6 +27,7 @@ import {
   Users,
   DoorOpen,
   Lock,
+  Dices,
 } from 'lucide-react'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
@@ -40,6 +41,8 @@ import type {
   Profile,
   GameRoom,
   GameRoomPlayer,
+  GameRoll,
+  GameRollCard,
 } from '../types'
 
 type LoreBlock = {
@@ -73,6 +76,12 @@ export default function App() {
   const [roles, setRoles] = useState<Role[]>([])
   const [rooms, setRooms] = useState<GameRoom[]>([])
   const [roomPlayers, setRoomPlayers] = useState<GameRoomPlayer[]>([])
+  const [gameRolls, setGameRolls] = useState<GameRoll[]>([])
+  const [revealedRollCards, setRevealedRollCards] = useState<GameRollCard[]>([])
+  const [rollTargetCharacterId, setRollTargetCharacterId] = useState('')
+  const [rollStatKey, setRollStatKey] = useState<GameRoll['stat_key']>('strength')
+  const [rollModifier, setRollModifier] = useState(0)
+  const [rollSubmitting, setRollSubmitting] = useState(false)
   const [selectedRoom, setSelectedRoom] = useState<GameRoom | null>(null)
   const [catalogForm, setCatalogForm] = useState<'item' | 'role' | null>(null)
   const [editingCatalogId, setEditingCatalogId] = useState<number | null>(null)
@@ -129,6 +138,8 @@ export default function App() {
       setRoles([])
       setRooms([])
       setRoomPlayers([])
+      setGameRolls([])
+      setRevealedRollCards([])
       setSelectedRoom(null)
       setLoading(false)
       return
@@ -150,6 +161,8 @@ export default function App() {
       'lore_pages',
       'game_rooms',
       'game_room_players',
+      'game_rolls',
+      'game_roll_cards',
     ].forEach((table) => {
       channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => {
         void loadData(false)
@@ -164,7 +177,7 @@ export default function App() {
   async function loadData(showLoader = true) {
     if (!supabase || !user) return
     if (showLoader) setLoading(true)
-    const [p, c, ch, it, catalog, roleData, lore, roomData, roomPlayerData] = await Promise.all([
+    const [p, c, ch, it, catalog, roleData, lore, roomData, roomPlayerData, rollData, rollCardData] = await Promise.all([
       supabase
         .from('profiles')
         .select('id,role,display_name,avatar_url')
@@ -180,6 +193,11 @@ export default function App() {
       supabase.from('lore_pages').select('blocks').eq('id', 1).maybeSingle(),
       supabase.from('game_rooms').select('*').order('created_at', { ascending: false }),
       supabase.from('game_room_players').select('*'),
+      supabase.from('game_rolls').select('*').order('created_at', { ascending: false }).limit(30),
+      supabase
+        .from('game_roll_cards')
+        .select('roll_id,card_index,card_number,revealed_at')
+        .not('revealed_at', 'is', null),
     ])
     const error =
       p.error ||
@@ -190,7 +208,9 @@ export default function App() {
       roleData.error ||
       lore.error ||
       roomData.error ||
-      roomPlayerData.error
+      roomPlayerData.error ||
+      rollData.error ||
+      rollCardData.error
     if (error) flash(error.message)
     setProfile(p.data)
     setCampaigns(c.data ?? [])
@@ -206,6 +226,8 @@ export default function App() {
     setRoles(roleData.data ?? [])
     setRooms((roomData.data ?? []) as GameRoom[])
     setRoomPlayers((roomPlayerData.data ?? []) as GameRoomPlayer[])
+    setGameRolls((rollData.data ?? []) as GameRoll[])
+    setRevealedRollCards((rollCardData.data ?? []) as GameRollCard[])
     setSelectedRoom((current) =>
       current
         ? (((roomData.data ?? []).find((room) => room.id === current.id) as GameRoom) ?? null)
@@ -554,6 +576,34 @@ export default function App() {
     setPage('session')
   }
 
+  async function createCardRoll() {
+    if (!supabase || !isGameMaster || !selectedRoom) return
+    if (!rollTargetCharacterId) return flash('Choisis le joueur qui doit lancer les cartes.')
+    setRollSubmitting(true)
+    const { data, error } = await supabase.rpc('mythoria_create_card_roll', {
+      p_room_id: selectedRoom.id,
+      p_character_id: rollTargetCharacterId,
+      p_stat_key: rollStatKey,
+      p_modifier: rollModifier,
+    })
+    setRollSubmitting(false)
+    if (error) return flash(error.message)
+    await loadData(false)
+    flash('Le tirage est prêt. Le joueur sélectionné peut choisir une carte.')
+    return data
+  }
+
+  async function drawCard(cardIndex: number) {
+    if (!supabase || !currentRoll || !user || currentRoll.target_user_id !== user.id) return
+    if (currentRoll.status !== 'pending') return
+    const { error } = await supabase.rpc('mythoria_draw_card', {
+      p_roll_id: currentRoll.id,
+      p_card_index: cardIndex,
+    })
+    if (error) return flash(error.message)
+    await loadData(false)
+  }
+
   async function toggleCharacterHidden(character: Character) {
     if (!supabase || !isGameMaster) return
     const { error } = await supabase
@@ -675,6 +725,19 @@ export default function App() {
     : []
   const canAccessSession =
     !!selectedRoom && selectedRoom.status === 'running' && (isAdmin || isRoomParticipant)
+  const currentRoll = selectedRoom
+    ? (gameRolls.find((roll) => roll.room_id === selectedRoom.id) ?? null)
+    : null
+  const selectedRollCharacter = currentRoll
+    ? sessionCharacters.find((character) => character.id === currentRoll.target_character_id)
+    : null
+  const rollStatOptions: { key: GameRoll['stat_key']; label: string }[] = [
+    { key: 'strength', label: 'Force' },
+    { key: 'agility', label: 'Agilité' },
+    { key: 'dexterity', label: 'Dextérité' },
+    { key: 'resistance', label: 'Résistance' },
+    { key: 'charisma', label: 'Charisme' },
+  ]
 
   return (
     <div className="app-shell">
@@ -1139,6 +1202,128 @@ export default function App() {
                     </div>
                   ) : (
                     <>
+                      <section className="card-roll-panel">
+                        <div className="card-roll-heading">
+                          <div>
+                            <div className="card-kicker"><Dices size={15} /> JETS DE DÉS</div>
+                            <h2>Les vingt cartes</h2>
+                            <p className="muted">Une carte est tirée au choix du joueur désigné par le maître du jeu.</p>
+                          </div>
+                          {currentRoll?.status === 'pending' && (
+                            <span className="roll-status">En attente du tirage</span>
+                          )}
+                        </div>
+                        {isGameMaster && (
+                          <div className="roll-gm-controls">
+                            <label className="roll-field">
+                              <span>Joueur qui lance</span>
+                              <select
+                                value={rollTargetCharacterId}
+                                onChange={(event) => setRollTargetCharacterId(event.target.value)}
+                              >
+                                <option value="">Choisir un personnage</option>
+                                {sessionCharacters.map((character) => (
+                                  <option key={character.id} value={character.id}>
+                                    {[character.first_name, character.last_name].filter(Boolean).join(' ') || character.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <label className="roll-field">
+                              <span>Stat utilisée</span>
+                              <select
+                                value={rollStatKey}
+                                onChange={(event) => setRollStatKey(event.target.value as GameRoll['stat_key'])}
+                              >
+                                {rollStatOptions.map((stat) => (
+                                  <option key={stat.key} value={stat.key}>{stat.label}</option>
+                                ))}
+                              </select>
+                            </label>
+                            <label className="roll-field roll-modifier">
+                              <span>Bonus / malus</span>
+                              <input
+                                type="number"
+                                value={rollModifier}
+                                onChange={(event) => setRollModifier(Number(event.target.value))}
+                              />
+                            </label>
+                            <button
+                              className="primary-button"
+                              onClick={() => void createCardRoll()}
+                              disabled={rollSubmitting || !rollTargetCharacterId || sessionCharacters.length === 0}
+                            >
+                              <Dices size={15} /> {rollSubmitting ? 'Préparation…' : 'Préparer le jet'}
+                            </button>
+                          </div>
+                        )}
+                        {currentRoll ? (
+                          <>
+                            <div className="roll-summary">
+                              <span>
+                                <strong>{selectedRollCharacter
+                                  ? ([selectedRollCharacter.first_name, selectedRollCharacter.last_name].filter(Boolean).join(' ') || selectedRollCharacter.name)
+                                  : 'Joueur sélectionné'}</strong>
+                                {' · '}{currentRoll.stat_label}
+                              </span>
+                              <span>
+                                Stat : {currentRoll.stat_value}
+                                {' · '}Modificateur : {currentRoll.modifier > 0 ? '+' : ''}{currentRoll.modifier}
+                                {' · '}Seuil : <strong>{currentRoll.threshold}</strong>
+                              </span>
+                            </div>
+                            <div className="roll-cards" aria-label="Les vingt cartes du tirage">
+                              {Array.from({ length: 20 }, (_, index) => {
+                                const cardIndex = index + 1
+                                const revealed = revealedRollCards.find(
+                                  (card) => card.roll_id === currentRoll.id && card.card_index === cardIndex,
+                                )
+                                const canDraw = currentRoll.status === 'pending' &&
+                                  currentRoll.target_user_id === user.id
+                                return (
+                                  <button
+                                    className={`roll-card ${revealed ? 'revealed' : ''} ${canDraw ? 'selectable' : ''}`}
+                                    key={cardIndex}
+                                    onClick={() => void drawCard(cardIndex)}
+                                    disabled={!canDraw || !!revealed}
+                                    aria-label={revealed ? `Carte révélée : ${revealed.card_number}` : `Carte face cachée ${cardIndex}`}
+                                  >
+                                    {revealed ? revealed.card_number : <span>?</span>}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                            {currentRoll.status === 'pending' ? (
+                              <p className="roll-hint">
+                                {currentRoll.target_user_id === user.id
+                                  ? 'C’est ton tour : choisis une seule des vingt cartes.'
+                                  : 'Les cartes sont visibles par tous. Seul le joueur désigné peut en choisir une.'}
+                              </p>
+                            ) : (
+                              <div className={`roll-result outcome-${currentRoll.outcome}`}>
+                                <strong>
+                                  {currentRoll.outcome === 'critical_success'
+                                    ? 'Réussite critique !'
+                                    : currentRoll.outcome === 'critical_failure'
+                                      ? 'Échec critique !'
+                                      : currentRoll.outcome === 'success'
+                                        ? 'Réussite !'
+                                        : 'Échec'}
+                                </strong>
+                                <span>
+                                  Carte {currentRoll.result_number} · Seuil {currentRoll.threshold}
+                                </span>
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <p className="roll-empty">
+                            {isGameMaster
+                              ? 'Choisis un joueur, une statistique et un bonus ou malus pour préparer le prochain jet.'
+                              : 'Le maître du jeu n’a pas encore préparé de jet.'}
+                          </p>
+                        )}
+                      </section>
                       <div className="session-roster-heading">
                         <div>
                           <h2>Groupe de la session</h2>
