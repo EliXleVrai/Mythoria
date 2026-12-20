@@ -601,11 +601,12 @@ export default function App() {
 
   async function createCardRoll() {
     if (!supabase || !isGameMaster || !selectedRoom) return
-    if (!rollTargetCharacterId) return flash('Choisis le joueur qui doit lancer les cartes.')
+    if (rollType !== '8' && !rollTargetCharacterId)
+      return flash('Choisis le joueur qui doit lancer les cartes.')
     setRollSubmitting(true)
     const { data, error } = await supabase.rpc('mythoria_create_card_roll', {
       p_room_id: selectedRoom.id,
-      p_character_id: rollTargetCharacterId,
+      p_character_id: rollTargetCharacterId || null,
       p_stat_key: rollStatKey,
       p_modifier: rollType === '8' ? 0 : rollModifier,
       p_roll_type: rollType,
@@ -1271,7 +1272,7 @@ export default function App() {
                                 value={rollTargetCharacterId}
                                 onChange={(event) => setRollTargetCharacterId(event.target.value)}
                               >
-                                <option value="">Choisir un personnage</option>
+                                <option value="">{rollType === '8' ? 'Aucun personnage — décision collective' : 'Choisir un personnage'}</option>
                                 {sessionCharacters.map((character) => (
                                   <option key={character.id} value={character.id}>
                                     {[character.first_name, character.last_name]
@@ -1313,8 +1314,7 @@ export default function App() {
                               onClick={() => void createCardRoll()}
                               disabled={
                                 rollSubmitting ||
-                                !rollTargetCharacterId ||
-                                sessionCharacters.length === 0
+                                (rollType !== '8' && (!rollTargetCharacterId || sessionCharacters.length === 0))
                               }
                             >
                               <Dices size={15} />{' '}
@@ -1334,7 +1334,9 @@ export default function App() {
                                       ]
                                         .filter(Boolean)
                                         .join(' ') || selectedRollCharacter.name
-                                    : 'Joueur sélectionné'}
+                                    : currentRoll.roll_type === '8'
+                                      ? 'Décision collective'
+                                      : 'Joueur sélectionné'}
                                 </strong>
                                 {' · '}
                                 {currentRoll.roll_type === '8'
