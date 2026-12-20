@@ -867,7 +867,7 @@ export default function App() {
           className={`nav-link ${page === 'roles' ? 'active' : ''}`}
           onClick={() => setPage('roles')}
         >
-          <Crown size={17} /> Rôles
+          <Crown size={17} /> Archétypes
         </button>
         {isAdmin && (
           <button
@@ -906,7 +906,7 @@ export default function App() {
                 : page === 'character'
                   ? 'CAMPAGNE'
                   : page === 'roles'
-                    ? 'RÔLES'
+                    ? 'ARCHÉTYPES'
                     : page === 'lore'
                       ? 'LORE'
                       : page === 'session'
@@ -1157,7 +1157,7 @@ export default function App() {
                           {selectedCharacter.role_id && (
                             <p className="muted character-role">
                               {roles.find((role) => role.id === selectedCharacter.role_id)?.name ??
-                                'Rôle inconnu'}
+                                'Archétype inconnu'}
                             </p>
                           )}
                         </div>
@@ -1286,7 +1286,7 @@ export default function App() {
                       </h1>
                       <p className="muted">
                         {isGameMaster
-                          ? 'Tu contrôles les personnages et les inventaires de cette campagne.'
+                          ? 'Tu contarchétypes les personnages et les inventaires de cette campagne.'
                           : 'Les fiches et inventaires des participants sont partagés avec la table.'}
                       </p>
                     </div>
@@ -1943,7 +1943,7 @@ export default function App() {
                     <div>
                       <p className="eyebrow">ARCHIVES DE MYTHORIA</p>
                       <h1>
-                        Les rôles<span className="gold-dot">.</span>
+                        Les archétypes<span className="gold-dot">.</span>
                       </h1>
                       <p className="muted">Découvrez les archétypes et leurs caractéristiques.</p>
                     </div>
@@ -1982,8 +1982,8 @@ export default function App() {
                     </div>
                   ) : (
                     <div className="empty-state">
-                      <h3>Aucun rôle disponible.</h3>
-                      <p>Les rôles seront ajoutés par un administrateur.</p>
+                      <h3>Aucun archétype disponible.</h3>
+                      <p>Les archétypes seront ajoutés par un administrateur.</p>
                     </div>
                   )}
                 </>
@@ -2025,7 +2025,7 @@ export default function App() {
                       <strong>{items.length}</strong>
                     </div>
                     <div>
-                      <span>RÔLES</span>
+                      <span>ARCHÉTYPES</span>
                       <strong>{roles.length}</strong>
                     </div>
                   </div>
@@ -2124,7 +2124,7 @@ export default function App() {
                   </div>
                   <div className="admin-section-head character-admin-head">
                     <div>
-                      <h2>Catalogue des rôles</h2>
+                      <h2>Catalogue des archétypes</h2>
                       <p className="muted">Archétypes et statistiques de référence.</p>
                     </div>
                     <button
@@ -2134,7 +2134,7 @@ export default function App() {
                         setEditingCatalogId(null)
                       }}
                     >
-                      <Plus size={16} /> Nouveau rôle
+                      <Plus size={16} /> Nouveau archétype
                     </button>
                   </div>
                   <div className="admin-table">
@@ -2473,7 +2473,7 @@ export default function App() {
       )}
       {catalogForm && (
         <Modal
-          title={`${editingCatalogId === null ? 'Créer' : 'Modifier'} ${catalogForm === 'item' ? 'un objet' : 'un rôle'}`}
+          title={`${editingCatalogId === null ? 'Créer' : 'Modifier'} ${catalogForm === 'item' ? 'un objet' : 'un archétype'}`}
           onClose={() => {
             setCatalogForm(null)
             setEditingCatalogId(null)
