@@ -413,8 +413,9 @@ export default function App() {
   async function saveCharacter(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!supabase || !selectedCampaign || !user) return
-    if (editingCharacter && !isGameMaster)
-      return flash('Seul le maître du jeu peut modifier un personnage pendant la session.')
+    const adminEditing = isAdmin && page === 'admin'
+    if (editingCharacter && !isGameMaster && !adminEditing)
+      return flash('La modification est réservée au maître du jeu ou à l’administration.')
 
     const f = new FormData(e.currentTarget)
     const roleId = editingCharacter ? editingCharacter.role_id : Number(f.get('role_id'))
@@ -423,7 +424,7 @@ export default function App() {
 
     const lastName = String(f.get('last_name')).trim()
     const firstName = String(f.get('first_name')).trim()
-    const gmEdit = !!editingCharacter && isGameMaster
+    const gmEdit = !!editingCharacter && (isGameMaster || adminEditing)
     const maxHp = gmEdit ? Math.max(1, Number(f.get('max_hp'))) : role.max_hp
     const stats = gmEdit
       ? {
@@ -477,8 +478,9 @@ export default function App() {
   }
   async function saveItem(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!supabase || !selectedCharacter || !isGameMaster)
-      return flash('Seul le maître du jeu peut gérer les inventaires pendant une session.')
+    const adminEditing = isAdmin && page === 'admin'
+    if (!supabase || !selectedCharacter || (!isGameMaster && !adminEditing))
+      return flash('La gestion des inventaires est réservée au maître du jeu ou à l’administration.')
     const f = new FormData(e.currentTarget)
     const itemId = Number(f.get('item_id'))
     const quantity = Math.max(1, Number(f.get('quantity')))
@@ -558,8 +560,9 @@ export default function App() {
     await loadData(false)
   }
   async function deleteItem(id: string) {
-    if (!supabase || !isGameMaster)
-      return flash('Action réservée au maître du jeu pendant une session.')
+    const adminEditing = isAdmin && page === 'admin'
+    if (!supabase || (!isGameMaster && !adminEditing))
+      return flash('Action réservée au maître du jeu ou à l’administration.')
     if (!confirm('Retirer cet objet de l’inventaire ?')) return
     const { error } = await supabase.from('inventory_items').delete().eq('id', id)
     if (error) flash(error.message)
@@ -722,6 +725,22 @@ export default function App() {
 
   function manageSessionInventory(character: Character, item: Item | null = null) {
     if (!isGameMaster) return
+    setSelectedCharacter(character)
+    setEditingItem(item)
+    setItemForm(true)
+  }
+
+  function editAdminCharacter(character: Character) {
+    if (!isAdmin || page !== 'admin') return
+    setSelectedCampaign(campaigns.find((campaign) => campaign.id === character.campaign_id) ?? null)
+    setSelectedCharacter(character)
+    setEditingCharacter(character)
+    setShowCharacterForm(true)
+  }
+
+  function manageAdminInventory(character: Character, item: Item | null = null) {
+    if (!isAdmin || page !== 'admin') return
+    setSelectedCampaign(campaigns.find((campaign) => campaign.id === character.campaign_id) ?? null)
     setSelectedCharacter(character)
     setEditingItem(item)
     setItemForm(true)
@@ -2197,6 +2216,28 @@ export default function App() {
                         >
                           Voir la fiche <ChevronRight size={13} />
                         </button>
+                        <button className="tiny-action" title="Modifier la fiche" onClick={() => editAdminCharacter(ch)}>
+                          <Pencil size={15} />
+                        </button>
+                        <button className="tiny-action" title="Ajouter un objet à l’inventaire" onClick={() => manageAdminInventory(ch)}>
+                          <PackagePlus size={15} />
+                        </button>
+                        <div className="admin-character-inventory">
+                          {items.filter((item) => item.character_id === ch.id).map((item) => (
+                            <div className="admin-inventory-item" key={item.id}>
+                              <span>{item.name} ×{item.quantity}</span>
+                              <button className="tiny-action" title="Modifier l’objet" onClick={() => manageAdminInventory(ch, item)}>
+                                <Pencil size={13} />
+                              </button>
+                              <button className="tiny-action" title="Retirer l’objet" onClick={() => void deleteItem(item.id)}>
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
+                          ))}
+                          {items.every((item) => item.character_id !== ch.id) && (
+                            <span className="muted admin-inventory-empty">Inventaire vide</span>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
