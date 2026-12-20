@@ -80,7 +80,7 @@ export type GameRoll = {
   roll_type: '8' | '20' | '50'
   room_id: string
   created_by: string
-  target_character_id: string
+  target_character_id: string | null
   target_user_id: string
   stat_key: 'strength' | 'agility' | 'dexterity' | 'resistance' | 'charisma'
   stat_label: string
