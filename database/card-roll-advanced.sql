@@ -19,11 +19,15 @@ begin
 if not public.mythoria_is_admin() then raise exception 'Seul le maître du jeu peut préparer un jet.';end if;
 if not exists(select 1 from public.game_rooms where id=p_room_id and status='running') then raise exception 'La salle doit être en cours pour préparer un jet.';end if;
 if p_roll_type not in('8','20','50') then raise exception 'Version de jet invalide.';end if;
-if p_stat_key not in('strength','agility','dexterity','resistance','charisma') then raise exception 'Statistique invalide.';end if;
-select c.user_id,case p_stat_key when 'strength' then c.strength when 'agility' then c.agility when 'dexterity' then c.dexterity when 'resistance' then c.resistance when 'charisma' then c.charisma end,
-case p_stat_key when 'strength' then 'Force' when 'agility' then 'Agilité' when 'dexterity' then 'Dextérité' when 'resistance' then 'Résistance' when 'charisma' then 'Charisme' end
-into v_target_user_id,v_stat_value,v_stat_label from public.characters c join public.game_room_players rp on rp.character_id=c.id and rp.room_id=p_room_id where c.id=p_character_id;
-if not found then raise exception 'Ce personnage ne participe pas à cette salle.';end if;
+if p_roll_type <> '8' and p_character_id is null then raise exception 'Choisis le joueur qui doit lancer les cartes.';end if;
+if p_character_id is not null then
+  select c.user_id,case p_stat_key when 'strength' then c.strength when 'agility' then c.agility when 'dexterity' then c.dexterity when 'resistance' then c.resistance when 'charisma' then c.charisma end,
+  case p_stat_key when 'strength' then 'Force' when 'agility' then 'Agilité' when 'dexterity' then 'Dextérité' when 'resistance' then 'Résistance' when 'charisma' then 'Charisme' end
+  into v_target_user_id,v_stat_value,v_stat_label from public.characters c join public.game_room_players rp on rp.character_id=c.id and rp.room_id=p_room_id where c.id=p_character_id;
+  if not found then raise exception 'Ce personnage ne participe pas à cette salle.';end if;
+else
+  v_stat_value:=0; v_stat_label:='Grande décision';
+end if;
 v_threshold:=case when p_roll_type='8' then 4 else v_stat_value+coalesce(p_modifier,0) end;
 if p_roll_type='8' then v_target_user_id:=auth.uid();v_stat_label:='Grande décision';end if;
 update public.game_rolls set status='cancelled' where room_id=p_room_id and status='pending';
