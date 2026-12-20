@@ -290,9 +290,7 @@ export default function App() {
     const lastName = String(f.get('last_name')).trim()
     const firstName = String(f.get('first_name')).trim()
     const maxHp = role.max_hp
-    const currentHp = editingCharacter
-      ? Math.min(maxHp, Math.max(0, Number(f.get('hp'))))
-      : maxHp
+    const currentHp = editingCharacter ? Math.min(maxHp, Math.max(0, Number(f.get('hp')))) : maxHp
     const payload = {
       campaign_id: selectedCampaign.id,
       user_id: editingCharacter?.user_id ?? user.id,
@@ -701,7 +699,11 @@ export default function App() {
                       <div className="character-title">
                         <div>
                           <p className="eyebrow">VOTRE PERSONNAGE</p>
-                          <h2>{[selectedCharacter.last_name, selectedCharacter.first_name].filter(Boolean).join(' ') || selectedCharacter.name}</h2>
+                          <h2>
+                            {[selectedCharacter.last_name, selectedCharacter.first_name]
+                              .filter(Boolean)
+                              .join(' ') || selectedCharacter.name}
+                          </h2>
                           {selectedCharacter.role_id && (
                             <p className="muted character-role">
                               {roles.find((role) => role.id === selectedCharacter.role_id)?.name ??
@@ -735,8 +737,12 @@ export default function App() {
                           <div className="character-description">
                             <p>{selectedCharacter.description || 'Aucune histoire renseignée.'}</p>
                             <div className="character-progression">
-                              <span>NIVEAU <strong>{selectedCharacter.level ?? 1}</strong></span>
-                              <span>EXPÉRIENCE <strong>{selectedCharacter.experience ?? 0}</strong></span>
+                              <span>
+                                NIVEAU <strong>{selectedCharacter.level ?? 1}</strong>
+                              </span>
+                              <span>
+                                EXPÉRIENCE <strong>{selectedCharacter.experience ?? 0}</strong>
+                              </span>
                             </div>
                           </div>
                           <div className="hp-block">
@@ -1432,7 +1438,14 @@ export default function App() {
                   const form = e.currentTarget.form
                   if (!role || !form) return
                   ;(
-                    ['max_hp', 'strength', 'agility', 'dexterity', 'resistance', 'charisma'] as const
+                    [
+                      'max_hp',
+                      'strength',
+                      'agility',
+                      'dexterity',
+                      'resistance',
+                      'charisma',
+                    ] as const
                   ).forEach((key) => {
                     const field = form.elements.namedItem(key) as HTMLInputElement | null
                     if (field) field.value = String(role[key])
@@ -1441,27 +1454,65 @@ export default function App() {
                   if (hpField && !editingCharacter) hpField.value = String(role.max_hp)
                 }}
               >
-                <option value="" disabled>Choisir une classe</option>
+                <option value="" disabled>
+                  Choisir une classe
+                </option>
                 {roles.map((role) => (
-                  <option value={role.id} key={role.id}>{role.name}</option>
+                  <option value={role.id} key={role.id}>
+                    {role.name}
+                  </option>
                 ))}
               </select>
             </Field>
             <Field label="Description / Histoire">
-              <textarea name="description" rows={3} defaultValue={editingCharacter?.description ?? ''} />
+              <textarea
+                name="description"
+                rows={3}
+                defaultValue={editingCharacter?.description ?? ''}
+              />
             </Field>
             <div className="form-grid character-form-stats">
               <Field label="Points de vies max">
-                <input name="max_hp" type="number" readOnly defaultValue={editingCharacter?.max_hp ?? roles.find((role) => role.id === editingCharacter?.role_id)?.max_hp ?? 0} />
+                <input
+                  name="max_hp"
+                  type="number"
+                  readOnly
+                  defaultValue={
+                    editingCharacter?.max_hp ??
+                    roles.find((role) => role.id === editingCharacter?.role_id)?.max_hp ??
+                    0
+                  }
+                />
               </Field>
               <Field label="Points de vie actuels">
-                <input name="hp" type="number" min="0" max="9999" required defaultValue={editingCharacter?.hp ?? 0} />
+                <input
+                  name="hp"
+                  type="number"
+                  min="0"
+                  max="9999"
+                  required
+                  defaultValue={editingCharacter?.hp ?? 0}
+                />
               </Field>
               <Field label="Niveau">
-                <input name="level" type="number" min="1" max="9999" required defaultValue={editingCharacter?.level ?? 1} />
+                <input
+                  name="level"
+                  type="number"
+                  min="1"
+                  max="9999"
+                  required
+                  defaultValue={editingCharacter?.level ?? 1}
+                />
               </Field>
               <Field label="Expérience">
-                <input name="experience" type="number" min="0" max="999999999" required defaultValue={editingCharacter?.experience ?? 0} />
+                <input
+                  name="experience"
+                  type="number"
+                  min="0"
+                  max="999999999"
+                  required
+                  defaultValue={editingCharacter?.experience ?? 0}
+                />
               </Field>
               {(
                 [
