@@ -2220,7 +2220,7 @@ export default function App() {
                           <Pencil size={15} />
                         </button>
                         <button className="tiny-action" title="Ajouter un objet à l’inventaire" onClick={() => manageAdminInventory(ch)}>
-                          <PackagePlus size={15} />
+                          <Package size={15} />
                         </button>
                         <div className="admin-character-inventory">
                           {items.filter((item) => item.character_id === ch.id).map((item) => (
@@ -2373,7 +2373,7 @@ export default function App() {
                 <input
                   name="max_hp"
                   type="number"
-                  readOnly={!isGameMaster}
+                  readOnly={!isGameMaster && !(isAdmin && page === 'admin')}
                   defaultValue={
                     editingCharacter?.max_hp ??
                     roles.find((role) => role.id === editingCharacter?.role_id)?.max_hp ??
@@ -2388,7 +2388,7 @@ export default function App() {
                   min="0"
                   max="9999"
                   required
-                  readOnly={!isGameMaster}
+                  readOnly={!isGameMaster && !(isAdmin && page === 'admin')}
                   defaultValue={editingCharacter?.hp ?? 0}
                 />
               </Field>
@@ -2399,7 +2399,7 @@ export default function App() {
                   min="1"
                   max="9999"
                   required
-                  readOnly={!isGameMaster}
+                  readOnly={!isGameMaster && !(isAdmin && page === 'admin')}
                   defaultValue={editingCharacter?.level ?? 1}
                 />
               </Field>
@@ -2410,11 +2410,11 @@ export default function App() {
                   min="0"
                   max="999999999"
                   required
-                  readOnly={!isGameMaster}
+                  readOnly={!isGameMaster && !(isAdmin && page === 'admin')}
                   defaultValue={editingCharacter?.experience ?? 0}
                 />
               </Field>
-              {isGameMaster && editingCharacter && (
+              {(isGameMaster || (isAdmin && page === 'admin')) && editingCharacter && (
                 <Field label="Bourse (pièces)">
                   <input
                     name="gold"
@@ -2441,7 +2441,7 @@ export default function App() {
                   <input
                     name={name}
                     type="number"
-                    readOnly={!isGameMaster}
+                    readOnly={!isGameMaster && !(isAdmin && page === 'admin')}
                     defaultValue={editingCharacter?.[name] ?? 0}
                   />
                 </Field>
