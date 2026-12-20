@@ -15,20 +15,6 @@ on conflict (id) do nothing;
 
 alter table public.lore_pages enable row level security;
 
--- Active les mises à jour en direct de la page Lore si la publication existe.
-do $
-begin
-  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
-     and not exists (
-       select 1 from pg_publication_tables
-       where pubname = 'supabase_realtime'
-         and schemaname = 'public'
-         and tablename = 'lore_pages'
-     ) then
-    alter publication supabase_realtime add table public.lore_pages;
-  end if;
-end $;
-
 drop policy if exists "Authenticated users can read lore" on public.lore_pages;
 create policy "Authenticated users can read lore"
 on public.lore_pages for select
