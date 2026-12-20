@@ -2,6 +2,37 @@
 -- À exécuter dans Supabase > SQL Editor.
 -- Le script est réexécutable.
 
+-- S'assurer que la nouvelle fiche personnage est disponible, même si
+-- la migration character-sheet.sql n'a pas encore été exécutée.
+alter table public.characters
+  add column if not exists last_name text not null default '',
+  add column if not exists first_name text not null default '',
+  add column if not exists level integer not null default 1,
+  add column if not exists experience integer not null default 0,
+  add column if not exists agility integer not null default 10,
+  add column if not exists resistance integer not null default 10,
+  add column if not exists charisma integer not null default 10,
+  add column if not exists is_hidden boolean not null default false;
+
+alter table public.role_catalog
+  add column if not exists agility integer not null default 10,
+  add column if not exists resistance integer not null default 10,
+  add column if not exists charisma integer not null default 10;
+
+update public.characters
+set last_name = name
+where last_name = '';
+
+update public.characters
+set resistance = defense,
+    charisma = intelligence
+where resistance = 10 and charisma = 10;
+
+update public.role_catalog
+set resistance = defense,
+    charisma = intelligence
+where resistance = 10 and charisma = 10;
+
 create table if not exists public.game_rooms (
   id uuid primary key default gen_random_uuid(),
   campaign_id uuid not null references public.campaigns(id) on delete cascade,
