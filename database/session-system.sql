@@ -113,6 +113,13 @@ as $func$
 declare
   selected_role public.role_catalog%rowtype;
 begin
+  if tg_op = 'DELETE' then
+    if public.mythoria_is_admin() or public.mythoria_is_gm(old.campaign_id) then
+      return old;
+    end if;
+    raise exception 'Seul le maître du jeu peut supprimer un personnage pendant une session.';
+  end if;
+
   if tg_op = 'INSERT' then
     if new.user_id is distinct from auth.uid() then
       raise exception 'Tu ne peux créer un personnage que pour ton propre compte.';
@@ -150,33 +157,13 @@ begin
     return new;
   end if;
 
-  -- Hors session, le propriétaire peut uniquement corriger son identité et son histoire.
-  if old.user_id = auth.uid()
-     and new.user_id = old.user_id
-     and new.campaign_id = old.campaign_id
-     and new.hp is not distinct from old.hp
-     and new.max_hp is not distinct from old.max_hp
-     and new.level is not distinct from old.level
-     and new.experience is not distinct from old.experience
-     and new.strength is not distinct from old.strength
-     and new.agility is not distinct from old.agility
-     and new.dexterity is not distinct from old.dexterity
-     and new.resistance is not distinct from old.resistance
-     and new.charisma is not distinct from old.charisma
-     and new.intelligence is not distinct from old.intelligence
-     and new.defense is not distinct from old.defense
-     and new.role_id is not distinct from old.role_id
-     and new.is_hidden is not distinct from old.is_hidden then
-    return new;
-  end if;
-
   raise exception 'Seul le maître du jeu peut modifier les données de jeu pendant une session.';
 end;
 $func$;
 
 drop trigger if exists mythoria_guard_character on public.characters;
 create trigger mythoria_guard_character
-before insert or update on public.characters
+before insert or update or delete on public.characters
 for each row execute function public.mythoria_guard_character();
 
 -- Les objets ne peuvent être ajoutés, retirés ou modifiés que par le MJ pendant une session.
@@ -193,6 +180,10 @@ begin
   target_character_id := case when tg_op = 'DELETE' then old.character_id else new.character_id end;
   select campaign_id into target_campaign_id
   from public.characters where id = target_character_id;
+
+  if tg_op = 'DELETE' and public.mythoria_is_admin() then
+    return old;
+  end if;
 
   if target_campaign_id is null or not public.mythoria_is_gm(target_campaign_id) then
     raise exception 'Seul le maître du jeu peut modifier un inventaire pendant une session.';
