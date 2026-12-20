@@ -371,9 +371,15 @@ export default function App() {
       role_id: role.id,
     }
     const result = editingCharacter
-      ? await supabase.from('characters').update(payload).eq('id', editingCharacter.id)
-      : await supabase.from('characters').insert(payload)
+      ? await supabase
+          .from('characters')
+          .update(payload)
+          .eq('id', editingCharacter.id)
+          .select()
+          .single()
+      : await supabase.from('characters').insert(payload).select().single()
     if (result.error) return flash(result.error.message)
+    setSelectedCharacter(result.data as Character)
     setShowCharacterForm(false)
     setEditingCharacter(null)
     await loadData(false)
