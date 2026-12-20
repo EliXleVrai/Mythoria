@@ -3011,3 +3011,89 @@ body,
     background-color: #101e36 !important;
   }
 }
+
+
+/* Retour du ciel étoilé : le fond de l'application doit rester transparent
+   pour laisser apparaître les étoiles fixes placées derrière l'interface. */
+body {
+  position: relative;
+  isolation: isolate;
+}
+body::before {
+  z-index: -1;
+  opacity: 0.82;
+  background-image:
+    radial-gradient(1px 1px at 3% 8%, #fff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 8% 42%, #c9dcff 98%, transparent),
+    radial-gradient(1px 1px at 13% 79%, #fff 98%, transparent),
+    radial-gradient(2px 2px at 17% 19%, #dce8ff 98%, transparent),
+    radial-gradient(1px 1px at 22% 57%, #fff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 27% 91%, #b8d0ff 98%, transparent),
+    radial-gradient(1px 1px at 32% 32%, #fff 98%, transparent),
+    radial-gradient(2px 2px at 37% 68%, #dce8ff 98%, transparent),
+    radial-gradient(1px 1px at 42% 12%, #c9dcff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 47% 48%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 52% 84%, #dce8ff 98%, transparent),
+    radial-gradient(2px 2px at 57% 25%, #b8d0ff 98%, transparent),
+    radial-gradient(1px 1px at 62% 61%, #fff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 67% 5%, #dce8ff 98%, transparent),
+    radial-gradient(1px 1px at 72% 39%, #fff 98%, transparent),
+    radial-gradient(2px 2px at 77% 76%, #c9dcff 98%, transparent),
+    radial-gradient(1px 1px at 82% 17%, #fff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 87% 53%, #dce8ff 98%, transparent),
+    radial-gradient(1px 1px at 92% 89%, #fff 98%, transparent),
+    radial-gradient(2px 2px at 97% 31%, #b8d0ff 98%, transparent),
+    radial-gradient(1px 1px at 5% 96%, #dce8ff 98%, transparent),
+    radial-gradient(1px 1px at 29% 6%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 59% 96%, #c9dcff 98%, transparent),
+    radial-gradient(1px 1px at 94% 7%, #fff 98%, transparent);
+}
+
+/* Quelques filets dorés discrets pour réchauffer les contours du thème. */
+:root {
+  --mythoria-gold: #b99555;
+  --mythoria-gold-soft: rgba(185, 149, 85, 0.38);
+}
+.app-shell {
+  background: transparent !important;
+}
+.app-shell :is(
+  .campaign-card,
+  .character-card,
+  .sheet-card,
+  .role-card,
+  .room-panel,
+  .room-card,
+  .session-character-card,
+  .inventory-card,
+  .admin-card,
+  .lore-document,
+  .card-roll-panel,
+  .modal
+) {
+  border-color: var(--mythoria-gold-soft) !important;
+}
+.app-shell :is(
+  .campaign-card,
+  .sheet-card,
+  .role-card,
+  .room-panel,
+  .session-character-card,
+  .card-roll-panel
+) {
+  box-shadow:
+    inset 0 1px 0 rgba(230, 202, 151, 0.07),
+    0 10px 28px rgba(2, 8, 22, 0.2);
+}
+.app-shell :is(.sidebar, .topbar) {
+  border-color: rgba(185, 149, 85, 0.24) !important;
+}
+.app-shell :is(.primary-button, .google-button) {
+  border-color: rgba(205, 174, 116, 0.58) !important;
+}
+.app-shell :is(.heading-icon, .cover-symbol, .room-status-icon) {
+  border-color: rgba(185, 149, 85, 0.42) !important;
+}
+.app-shell .purse-line {
+  color: #e4c78f !important;
+}
