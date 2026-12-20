@@ -19,11 +19,23 @@ import {
   Package,
   Pencil,
   Save,
+  Image as ImageIcon,
+  Heading,
 } from 'lucide-react'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { Field, GoogleIcon, Modal } from '../components/ui'
 import type { Campaign, Character, CatalogItem, Role, Item, Profile } from '../types'
+
+type LoreBlock = {
+  id: string
+  type: 'heading' | 'text' | 'image'
+  content?: string
+  url?: string
+  caption?: string
+  align?: 'left' | 'center' | 'right'
+  width?: 'small' | 'medium' | 'large'
+}
 
 const emptyCharacter = {
   name: '',
@@ -48,7 +60,7 @@ export default function App() {
   const [editingCatalogId, setEditingCatalogId] = useState<number | null>(null)
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null)
   const [selectedCharacter, setSelectedCharacter] = useState<Character | null>(null)
-  const [page, setPage] = useState<'campaigns' | 'character' | 'admin' | 'roles'>('campaigns')
+  const [page, setPage] = useState<'campaigns' | 'character' | 'admin' | 'roles' | 'lore'>('campaigns')
   const [loading, setLoading] = useState(true)
   const [notice, setNotice] = useState('')
   const [showCampaignForm, setShowCampaignForm] = useState(false)
@@ -59,6 +71,9 @@ export default function App() {
   const [editingItem, setEditingItem] = useState<Item | null>(null)
   const [adminCampaignId, setAdminCampaignId] = useState('')
   const [adminCharacterId, setAdminCharacterId] = useState('')
+  const [loreBlocks, setLoreBlocks] = useState<LoreBlock[]>([])
+  const [loreEditing, setLoreEditing] = useState(false)
+  const [loreSaving, setLoreSaving] = useState(false)
 
   const isAdmin = profile?.role === 'admin'
   const myCharacters = useMemo(
@@ -105,6 +120,7 @@ export default function App() {
       'item_catalog',
       'role_catalog',
       'profiles',
+      'lore_pages',
     ].forEach((table) => {
       channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => {
         void loadData(false)
@@ -119,7 +135,7 @@ export default function App() {
   async function loadData(showLoader = true) {
     if (!supabase || !user) return
     if (showLoader) setLoading(true)
-    const [p, c, ch, it, catalog, roleData] = await Promise.all([
+    const [p, c, ch, it, catalog, roleData, lore] = await Promise.all([
       supabase
         .from('profiles')
         .select('id,role,display_name,avatar_url')
@@ -132,8 +148,9 @@ export default function App() {
         .select('id,character_id,item_id,quantity,item_catalog(id,name,description)'),
       supabase.from('item_catalog').select('id,name,description').order('name'),
       supabase.from('role_catalog').select('*').order('name'),
+      supabase.from('lore_pages').select('blocks').eq('id', 1).maybeSingle(),
     ])
-    const error = p.error || c.error || ch.error || it.error || catalog.error || roleData.error
+    const error = p.error || c.error || ch.error || it.error || catalog.error || roleData.error || lore.error
     if (error) flash(error.message)
     setProfile(p.data)
     setCampaigns(c.data ?? [])
@@ -147,6 +164,7 @@ export default function App() {
     setItems((it.data ?? []) as Item[])
     setItemCatalog(catalog.data ?? [])
     setRoles(roleData.data ?? [])
+    setLoreBlocks((lore.data?.blocks ?? []) as LoreBlock[])
     if (showLoader) setLoading(false)
   }
 
@@ -167,6 +185,45 @@ export default function App() {
     setSelectedCampaign(null)
     setSelectedCharacter(null)
     setPage('campaigns')
+  }
+
+  function updateLoreBlock(id: string, patch: Partial<LoreBlock>) {
+    setLoreBlocks((blocks) => blocks.map((block) => (block.id === id ? { ...block, ...patch } : block)))
+  }
+  function moveLoreBlock(index: number, direction: -1 | 1) {
+    setLoreBlocks((blocks) => {
+      const next = [...blocks]
+      const target = index + direction
+      if (target < 0 || target >= next.length) return blocks
+      ;[next[index], next[target]] = [next[target], next[index]]
+      return next
+    })
+  }
+  async function uploadLoreImage(blockId: string, file?: File) {
+    if (!supabase || !user || !file) return
+    if (!file.type.startsWith('image/') || !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type))
+      return flash('Format accepté : JPG, PNG, WEBP ou GIF.')
+    if (file.size > 5 * 1024 * 1024) return flash('L’image doit faire 5 Mo maximum.')
+    const path = `${user.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '-').slice(-80)}`
+    const upload = await supabase.storage.from('lore-images').upload(path, file, { upsert: false, contentType: file.type })
+    if (upload.error) return flash(upload.error.message)
+    const url = supabase.storage.from('lore-images').getPublicUrl(upload.data.path).data.publicUrl
+    updateLoreBlock(blockId, { url })
+    flash('Image ajoutée au Lore.')
+  }
+  async function saveLore() {
+    if (!supabase || !isAdmin) return
+    setLoreSaving(true)
+    const { error } = await supabase.from('lore_pages').upsert({
+      id: 1,
+      title: 'Lore de Mythoria',
+      blocks: loreBlocks,
+      updated_by: user.id,
+    })
+    setLoreSaving(false)
+    if (error) return flash(error.message)
+    setLoreEditing(false)
+    flash('Lore enregistré.')
   }
 
   async function saveCampaign(e: FormEvent<HTMLFormElement>) {
@@ -434,6 +491,12 @@ export default function App() {
           <Compass size={17} /> Campagnes
         </button>
         <button
+          className={`nav-link ${page === 'lore' ? 'active' : ''}`}
+          onClick={() => setPage('lore')}
+        >
+          <BookOpen size={17} /> Lore
+        </button>
+        <button
           className={`nav-link ${page === 'roles' ? 'active' : ''}`}
           onClick={() => setPage('roles')}
         >
@@ -477,7 +540,9 @@ export default function App() {
                   ? 'CAMPAGNE'
                   : page === 'roles'
                     ? 'RÔLES'
-                    : 'MES CAMPAGNES'}
+                    : page === 'lore'
+                      ? 'LORE'
+                      : 'MES CAMPAGNES'}
             </span>
           </div>
           <div className="top-user">
@@ -750,6 +815,94 @@ export default function App() {
                       <p className="tiny muted">Un seul personnage est autorisé par campagne.</p>
                     </div>
                   )}
+                </>
+              )}
+              {page === 'lore' && (
+                <>
+                  <div className="page-heading">
+                    <div>
+                      <p className="eyebrow">CHRONIQUES & SECRETS</p>
+                      <h1>Le Lore<span className="gold-dot">.</span></h1>
+                      <p className="muted">L’histoire, les lieux et les mystères de votre univers.</p>
+                    </div>
+                    <div className="heading-icon"><BookOpen size={23} /></div>
+                  </div>
+                  <div className="lore-toolbar">
+                    {isAdmin && (
+                      <>
+                        {!loreEditing ? (
+                          <button className="primary-button" onClick={() => setLoreEditing(true)}>
+                            <Pencil size={15} /> Modifier le Lore
+                          </button>
+                        ) : (
+                          <>
+                            <button className="secondary-button" onClick={() => { setLoreEditing(false); void loadData(false) }}>
+                              Annuler
+                            </button>
+                            <button className="primary-button" onClick={saveLore} disabled={loreSaving}>
+                              <Save size={15} /> {loreSaving ? 'Enregistrement…' : 'Enregistrer'}
+                            </button>
+                          </>
+                        )}
+                      </>
+                    )}
+                  </div>
+                  {loreEditing && isAdmin && (
+                    <div className="lore-add-toolbar">
+                      <button className="secondary-button" onClick={() => setLoreBlocks((blocks) => [...blocks, { id: crypto.randomUUID(), type: 'heading', content: 'Nouveau titre' }])}>
+                        <Heading size={15} /> Ajouter un titre
+                      </button>
+                      <button className="secondary-button" onClick={() => setLoreBlocks((blocks) => [...blocks, { id: crypto.randomUUID(), type: 'text', content: '' }])}>
+                        <Plus size={15} /> Ajouter un texte
+                      </button>
+                      <button className="secondary-button" onClick={() => setLoreBlocks((blocks) => [...blocks, { id: crypto.randomUUID(), type: 'image', align: 'center', width: 'large' }])}>
+                        <ImageIcon size={15} /> Ajouter une image
+                      </button>
+                    </div>
+                  )}
+                  <div className="lore-document">
+                    {loreBlocks.length === 0 && (
+                      <div className="empty-state">
+                        <BookOpen size={26} />
+                        <h3>Les chroniques sont encore vierges.</h3>
+                        <p>{isAdmin ? 'Active le mode modification pour commencer à écrire.' : 'Le maître du jeu n’a pas encore ajouté de contenu.'}</p>
+                      </div>
+                    )}
+                    {loreBlocks.map((block, index) => (
+                      <section className={`lore-block lore-${block.type}`} key={block.id}>
+                        {loreEditing && isAdmin && (
+                          <div className="lore-block-tools">
+                            <button className="tiny-action" title="Monter" disabled={index === 0} onClick={() => moveLoreBlock(index, -1)}>↑</button>
+                            <button className="tiny-action" title="Descendre" disabled={index === loreBlocks.length - 1} onClick={() => moveLoreBlock(index, 1)}>↓</button>
+                            <button className="tiny-action" title="Supprimer" onClick={() => setLoreBlocks((blocks) => blocks.filter((item) => item.id !== block.id))}><Trash2 size={14} /></button>
+                          </div>
+                        )}
+                        {block.type === 'heading' && (loreEditing && isAdmin ? (
+                          <input className="lore-heading-input" value={block.content ?? ''} onChange={(e) => updateLoreBlock(block.id, { content: e.target.value })} placeholder="Titre de section" />
+                        ) : <h2>{block.content}</h2>)}
+                        {block.type === 'text' && (loreEditing && isAdmin ? (
+                          <textarea className="lore-text-input" rows={5} value={block.content ?? ''} onChange={(e) => updateLoreBlock(block.id, { content: e.target.value })} placeholder="Écris ton texte ici…" />
+                        ) : <p className="lore-paragraph">{block.content}</p>)}
+                        {block.type === 'image' && (
+                          <>
+                            {block.url ? <img className={`lore-image align-${block.align ?? 'center'} width-${block.width ?? 'large'}`} src={block.url} alt={block.caption || 'Illustration du Lore'} /> : <div className="lore-image-placeholder"><ImageIcon size={25} /><span>Image à ajouter</span></div>}
+                            {loreEditing && isAdmin && (
+                              <div className="lore-image-settings">
+                                <label className="lore-upload-label">Choisir une image<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(e) => void uploadLoreImage(block.id, e.currentTarget.files?.[0])} /></label>
+                                <select aria-label="Alignement de l’image" value={block.align ?? 'center'} onChange={(e) => updateLoreBlock(block.id, { align: e.target.value as LoreBlock['align'] })}>
+                                  <option value="left">À gauche</option><option value="center">Centré</option><option value="right">À droite</option>
+                                </select>
+                                <select aria-label="Taille de l’image" value={block.width ?? 'large'} onChange={(e) => updateLoreBlock(block.id, { width: e.target.value as LoreBlock['width'] })}>
+                                  <option value="small">Petite</option><option value="medium">Moyenne</option><option value="large">Grande</option>
+                                </select>
+                              </div>
+                            )}
+                            {(loreEditing && isAdmin) ? <input className="lore-caption-input" value={block.caption ?? ''} onChange={(e) => updateLoreBlock(block.id, { caption: e.target.value })} placeholder="Légende de l’image (facultatif)" /> : block.caption && <p className="lore-caption">{block.caption}</p>}
+                          </>
+                        )}
+                      </section>
+                    ))}
+                  </div>
                 </>
               )}
               {page === 'roles' && (
