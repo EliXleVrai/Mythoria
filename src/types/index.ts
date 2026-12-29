@@ -107,3 +107,13 @@ export type GameRollCard = {
   card_number: number
   revealed_at: string
 }
+
+export type ImportantDocument = {
+  id: string
+  campaign_id: string
+  title: string
+  content: string
+  created_at: string
+  updated_at: string
+  updated_by: string | null
+}
