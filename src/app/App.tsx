@@ -2040,191 +2040,195 @@ export default function App() {
                           </>
                         )}
                       </div>
-                  {loreEditing && isAdmin && (
-                    <div className="lore-add-toolbar">
-                      <button
-                        className="secondary-button"
-                        onClick={() =>
-                          setLoreBlocks((blocks) => [
-                            ...blocks,
-                            { id: crypto.randomUUID(), type: 'heading', content: 'Nouveau titre' },
-                          ])
-                        }
-                      >
-                        <Heading size={15} /> Ajouter un titre
-                      </button>
-                      <button
-                        className="secondary-button"
-                        onClick={() =>
-                          setLoreBlocks((blocks) => [
-                            ...blocks,
-                            { id: crypto.randomUUID(), type: 'text', content: '' },
-                          ])
-                        }
-                      >
-                        <Plus size={15} /> Ajouter un texte
-                      </button>
-                      <button
-                        className="secondary-button"
-                        onClick={() =>
-                          setLoreBlocks((blocks) => [
-                            ...blocks,
-                            {
-                              id: crypto.randomUUID(),
-                              type: 'image',
-                              align: 'center',
-                              width: 'large',
-                            },
-                          ])
-                        }
-                      >
-                        <ImageIcon size={15} /> Ajouter une image
-                      </button>
-                    </div>
-                  )}
-                  <div className="lore-document">
-                    {loreBlocks.length === 0 && (
-                      <div className="empty-state">
-                        <BookOpen size={26} />
-                        <h3>Les chroniques sont encore vierges.</h3>
-                        <p>
-                          {isAdmin
-                            ? 'Active le mode modification pour commencer à écrire dans cette section.'
-                            : 'Aucun contenu n’a encore été ajouté à cette section.'}
-                        </p>
-                      </div>
-                    )}
-                    {loreBlocks.map((block, index) => (
-                      <section className={`lore-block lore-${block.type}`} key={block.id}>
-                        {loreEditing && isAdmin && (
-                          <div className="lore-block-tools">
-                            <button
-                              className="tiny-action"
-                              title="Monter"
-                              disabled={index === 0}
-                              onClick={() => moveLoreBlock(index, -1)}
-                            >
-                              ↑
-                            </button>
-                            <button
-                              className="tiny-action"
-                              title="Descendre"
-                              disabled={index === loreBlocks.length - 1}
-                              onClick={() => moveLoreBlock(index, 1)}
-                            >
-                              ↓
-                            </button>
-                            <button
-                              className="tiny-action"
-                              title="Supprimer"
-                              onClick={() =>
-                                setLoreBlocks((blocks) =>
-                                  blocks.filter((item) => item.id !== block.id),
-                                )
-                              }
-                            >
-                              <Trash2 size={14} />
-                            </button>
+                      {loreEditing && isAdmin && (
+                        <div className="lore-add-toolbar">
+                          <button
+                            className="secondary-button"
+                            onClick={() =>
+                              setLoreBlocks((blocks) => [
+                                ...blocks,
+                                {
+                                  id: crypto.randomUUID(),
+                                  type: 'heading',
+                                  content: 'Nouveau titre',
+                                },
+                              ])
+                            }
+                          >
+                            <Heading size={15} /> Ajouter un titre
+                          </button>
+                          <button
+                            className="secondary-button"
+                            onClick={() =>
+                              setLoreBlocks((blocks) => [
+                                ...blocks,
+                                { id: crypto.randomUUID(), type: 'text', content: '' },
+                              ])
+                            }
+                          >
+                            <Plus size={15} /> Ajouter un texte
+                          </button>
+                          <button
+                            className="secondary-button"
+                            onClick={() =>
+                              setLoreBlocks((blocks) => [
+                                ...blocks,
+                                {
+                                  id: crypto.randomUUID(),
+                                  type: 'image',
+                                  align: 'center',
+                                  width: 'large',
+                                },
+                              ])
+                            }
+                          >
+                            <ImageIcon size={15} /> Ajouter une image
+                          </button>
+                        </div>
+                      )}
+                      <div className="lore-document">
+                        {loreBlocks.length === 0 && (
+                          <div className="empty-state">
+                            <BookOpen size={26} />
+                            <h3>Les chroniques sont encore vierges.</h3>
+                            <p>
+                              {isAdmin
+                                ? 'Active le mode modification pour commencer à écrire dans cette section.'
+                                : 'Aucun contenu n’a encore été ajouté à cette section.'}
+                            </p>
                           </div>
                         )}
-                        {block.type === 'heading' &&
-                          (loreEditing && isAdmin ? (
-                            <input
-                              className="lore-heading-input"
-                              value={block.content ?? ''}
-                              onChange={(e) =>
-                                updateLoreBlock(block.id, { content: e.target.value })
-                              }
-                              placeholder="Titre de section"
-                            />
-                          ) : (
-                            <h2>{block.content}</h2>
-                          ))}
-                        {block.type === 'text' &&
-                          (loreEditing && isAdmin ? (
-                            <textarea
-                              className="lore-text-input"
-                              rows={5}
-                              value={block.content ?? ''}
-                              onChange={(e) =>
-                                updateLoreBlock(block.id, { content: e.target.value })
-                              }
-                              placeholder="Écris ton texte ici…"
-                            />
-                          ) : (
-                            <p className="lore-paragraph">{block.content}</p>
-                          ))}
-                        {block.type === 'image' && (
-                          <>
-                            {block.url ? (
-                              <img
-                                className={`lore-image align-${block.align ?? 'center'} width-${block.width ?? 'large'}`}
-                                src={block.url}
-                                alt={block.caption || 'Illustration du Lore'}
-                              />
-                            ) : (
-                              <div className="lore-image-placeholder">
-                                <ImageIcon size={25} />
-                                <span>Image à ajouter</span>
-                              </div>
-                            )}
+                        {loreBlocks.map((block, index) => (
+                          <section className={`lore-block lore-${block.type}`} key={block.id}>
                             {loreEditing && isAdmin && (
-                              <div className="lore-image-settings">
-                                <label className="lore-upload-label">
-                                  Choisir une image
-                                  <input
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp,image/gif"
-                                    onChange={(e) =>
-                                      void uploadLoreImage(block.id, e.currentTarget.files?.[0])
-                                    }
-                                  />
-                                </label>
-                                <select
-                                  aria-label="Alignement de l’image"
-                                  value={block.align ?? 'center'}
-                                  onChange={(e) =>
-                                    updateLoreBlock(block.id, {
-                                      align: e.target.value as LoreBlock['align'],
-                                    })
+                              <div className="lore-block-tools">
+                                <button
+                                  className="tiny-action"
+                                  title="Monter"
+                                  disabled={index === 0}
+                                  onClick={() => moveLoreBlock(index, -1)}
+                                >
+                                  ↑
+                                </button>
+                                <button
+                                  className="tiny-action"
+                                  title="Descendre"
+                                  disabled={index === loreBlocks.length - 1}
+                                  onClick={() => moveLoreBlock(index, 1)}
+                                >
+                                  ↓
+                                </button>
+                                <button
+                                  className="tiny-action"
+                                  title="Supprimer"
+                                  onClick={() =>
+                                    setLoreBlocks((blocks) =>
+                                      blocks.filter((item) => item.id !== block.id),
+                                    )
                                   }
                                 >
-                                  <option value="left">À gauche</option>
-                                  <option value="center">Centré</option>
-                                  <option value="right">À droite</option>
-                                </select>
-                                <select
-                                  aria-label="Taille de l’image"
-                                  value={block.width ?? 'large'}
-                                  onChange={(e) =>
-                                    updateLoreBlock(block.id, {
-                                      width: e.target.value as LoreBlock['width'],
-                                    })
-                                  }
-                                >
-                                  <option value="small">Petite</option>
-                                  <option value="medium">Moyenne</option>
-                                  <option value="large">Grande</option>
-                                </select>
+                                  <Trash2 size={14} />
+                                </button>
                               </div>
                             )}
-                            {loreEditing && isAdmin ? (
-                              <input
-                                className="lore-caption-input"
-                                value={block.caption ?? ''}
-                                onChange={(e) =>
-                                  updateLoreBlock(block.id, { caption: e.target.value })
-                                }
-                                placeholder="Légende de l’image (facultatif)"
-                              />
-                            ) : (
-                              block.caption && <p className="lore-caption">{block.caption}</p>
+                            {block.type === 'heading' &&
+                              (loreEditing && isAdmin ? (
+                                <input
+                                  className="lore-heading-input"
+                                  value={block.content ?? ''}
+                                  onChange={(e) =>
+                                    updateLoreBlock(block.id, { content: e.target.value })
+                                  }
+                                  placeholder="Titre de section"
+                                />
+                              ) : (
+                                <h2>{block.content}</h2>
+                              ))}
+                            {block.type === 'text' &&
+                              (loreEditing && isAdmin ? (
+                                <textarea
+                                  className="lore-text-input"
+                                  rows={5}
+                                  value={block.content ?? ''}
+                                  onChange={(e) =>
+                                    updateLoreBlock(block.id, { content: e.target.value })
+                                  }
+                                  placeholder="Écris ton texte ici…"
+                                />
+                              ) : (
+                                <p className="lore-paragraph">{block.content}</p>
+                              ))}
+                            {block.type === 'image' && (
+                              <>
+                                {block.url ? (
+                                  <img
+                                    className={`lore-image align-${block.align ?? 'center'} width-${block.width ?? 'large'}`}
+                                    src={block.url}
+                                    alt={block.caption || 'Illustration du Lore'}
+                                  />
+                                ) : (
+                                  <div className="lore-image-placeholder">
+                                    <ImageIcon size={25} />
+                                    <span>Image à ajouter</span>
+                                  </div>
+                                )}
+                                {loreEditing && isAdmin && (
+                                  <div className="lore-image-settings">
+                                    <label className="lore-upload-label">
+                                      Choisir une image
+                                      <input
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp,image/gif"
+                                        onChange={(e) =>
+                                          void uploadLoreImage(block.id, e.currentTarget.files?.[0])
+                                        }
+                                      />
+                                    </label>
+                                    <select
+                                      aria-label="Alignement de l’image"
+                                      value={block.align ?? 'center'}
+                                      onChange={(e) =>
+                                        updateLoreBlock(block.id, {
+                                          align: e.target.value as LoreBlock['align'],
+                                        })
+                                      }
+                                    >
+                                      <option value="left">À gauche</option>
+                                      <option value="center">Centré</option>
+                                      <option value="right">À droite</option>
+                                    </select>
+                                    <select
+                                      aria-label="Taille de l’image"
+                                      value={block.width ?? 'large'}
+                                      onChange={(e) =>
+                                        updateLoreBlock(block.id, {
+                                          width: e.target.value as LoreBlock['width'],
+                                        })
+                                      }
+                                    >
+                                      <option value="small">Petite</option>
+                                      <option value="medium">Moyenne</option>
+                                      <option value="large">Grande</option>
+                                    </select>
+                                  </div>
+                                )}
+                                {loreEditing && isAdmin ? (
+                                  <input
+                                    className="lore-caption-input"
+                                    value={block.caption ?? ''}
+                                    onChange={(e) =>
+                                      updateLoreBlock(block.id, { caption: e.target.value })
+                                    }
+                                    placeholder="Légende de l’image (facultatif)"
+                                  />
+                                ) : (
+                                  block.caption && <p className="lore-caption">{block.caption}</p>
+                                )}
+                              </>
                             )}
-                          </>
-                        )}
-                      </section>
-                    ))}
-                  </div>
+                          </section>
+                        ))}
+                      </div>
                     </>
                   )}
                 </>

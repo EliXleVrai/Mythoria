@@ -3262,7 +3262,6 @@ body::before {
   }
 }
 
-
 /* Affichage vertical du Lore général puis des chroniques de chaque campagne. */
 .lore-sections {
   display: flex;
