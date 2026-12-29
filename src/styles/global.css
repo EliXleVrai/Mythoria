@@ -3261,3 +3261,55 @@ body::before {
     max-width: none;
   }
 }
+
+
+/* Affichage vertical du Lore général puis des chroniques de chaque campagne. */
+.lore-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding-bottom: 36px;
+}
+
+.lore-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-margin-top: 24px;
+}
+
+.lore-section + .lore-section {
+  padding-top: 24px;
+  border-top: 1px solid rgba(211, 170, 91, 0.35);
+}
+
+.lore-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lore-section-heading h2 {
+  margin: 3px 0 0;
+  color: #f0d39a;
+}
+
+.lore-section-heading .eyebrow {
+  margin: 0;
+}
+
+.lore-section .lore-document {
+  margin-top: 0;
+}
+
+.lore-section .lore-document > .empty-state {
+  min-height: 110px;
+}
+
+@media (max-width: 640px) {
+  .lore-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
