@@ -80,5 +80,4 @@ create policy "Admins can delete important documents"
   );
 
 -- Synchronise les documents entre les navigateurs via Supabase Realtime.
-alter publication supabase_realtime drop table if exists public.important_documents;
 alter publication supabase_realtime add table public.important_documents;
