@@ -274,6 +274,82 @@ export default function App() {
     }
   }, [user])
 
+  // Filet de sécurité : synchronise les jets et les cartes même si le WebSocket Realtime
+  // du projet Supabase ne transmet pas les événements à un navigateur.
+  useEffect(() => {
+    const client = supabase
+    const roomId = selectedRoom?.id
+    if (!client || !user || page !== 'session' || !roomId) return
+
+    let active = true
+    let syncing = false
+
+    const syncRoomRolls = async () => {
+      if (syncing) return
+      syncing = true
+      try {
+        const { data: rolls, error: rollsError } = await client
+          .from('game_rolls')
+          .select('*')
+          .eq('room_id', roomId)
+          .order('created_at', { ascending: false })
+          .limit(30)
+
+        if (rollsError) {
+          console.warn('Synchronisation des jets impossible :', rollsError.message)
+          return
+        }
+        if (!active) return
+
+        const roomRolls = (rolls ?? []) as GameRoll[]
+        setGameRolls((current) => {
+          const otherRoomRolls = current.filter((roll) => roll.room_id !== roomId)
+          return [...roomRolls, ...otherRoomRolls].slice(0, 30)
+        })
+
+        const rollIds = roomRolls.map((roll) => roll.id)
+        if (rollIds.length === 0) {
+          setRevealedRollCards((current) =>
+            current.filter((card) => !current.some((entry) => entry.roll_id === card.roll_id)),
+          )
+          return
+        }
+
+        const { data: cards, error: cardsError } = await client
+          .from('game_roll_cards')
+          .select('roll_id,card_index,card_number,revealed_at')
+          .in('roll_id', rollIds)
+          .not('revealed_at', 'is', null)
+
+        if (cardsError) {
+          console.warn('Synchronisation des cartes impossible :', cardsError.message)
+          return
+        }
+        if (!active) return
+
+        const roomRollIdSet = new Set(rollIds)
+        setRevealedRollCards((current) => [
+          ...current.filter((card) => !roomRollIdSet.has(card.roll_id)),
+          ...((cards ?? []) as GameRollCard[]),
+        ])
+      } catch (error) {
+        console.warn('Erreur de synchronisation des jets :', error)
+      } finally {
+        syncing = false
+      }
+    }
+
+    void syncRoomRolls()
+    const intervalId = window.setInterval(() => {
+      void syncRoomRolls()
+    }, 1500)
+
+    return () => {
+      active = false
+      window.clearInterval(intervalId)
+    }
+  }, [user, page, selectedRoom?.id])
+
   async function loadData(showLoader = true) {
     if (!supabase || !user) return
     if (showLoader) setLoading(true)
