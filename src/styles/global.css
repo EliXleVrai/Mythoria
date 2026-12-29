@@ -3222,3 +3222,43 @@ body::before {
 .campaign-card-clickable .campaign-open-label {
   pointer-events: none;
 }
+
+
+/* Sélecteur de section du Lore : univers général ou campagne. */
+.lore-campaign-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted, #b9c8dc);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.lore-campaign-picker select {
+  min-width: 190px;
+  max-width: min(320px, 58vw);
+  border: 1px solid rgba(211, 170, 91, 0.58);
+  border-radius: 8px;
+  padding: 9px 34px 9px 12px;
+  color: #eaf2ff;
+  background: #172a46;
+  font: inherit;
+}
+
+.lore-campaign-picker select:focus-visible {
+  outline: 2px solid rgba(226, 189, 115, 0.85);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .lore-campaign-picker {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .lore-campaign-picker select {
+    width: 100%;
+    max-width: none;
+  }
+}
