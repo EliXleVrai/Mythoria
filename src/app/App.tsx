@@ -28,6 +28,7 @@ import {
   DoorOpen,
   Lock,
   Dices,
+  FileText,
 } from 'lucide-react'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
@@ -72,6 +73,14 @@ function catalogItemFor(item: Item): CatalogItem | null {
 }
 
 type LorePage = { id: number; campaign_id: string | null; blocks: LoreBlock[] }
+type ImportantDocument = {
+  id: string
+  campaign_id: string
+  title: string
+  content: string
+  updated_at: string
+  updated_by: string | null
+}
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -106,7 +115,7 @@ export default function App() {
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null)
   const [selectedCharacter, setSelectedCharacter] = useState<Character | null>(null)
   const [page, setPage] = useState<
-    'campaigns' | 'character' | 'admin' | 'roles' | 'lore' | 'session'
+    'campaigns' | 'character' | 'admin' | 'roles' | 'lore' | 'documents' | 'session'
   >('campaigns')
   const [loading, setLoading] = useState(true)
   const [notice, setNotice] = useState('')
@@ -123,6 +132,13 @@ export default function App() {
   const [loreCampaignId, setLoreCampaignId] = useState('')
   const [loreEditing, setLoreEditing] = useState(false)
   const [loreSaving, setLoreSaving] = useState(false)
+  const [importantDocuments, setImportantDocuments] = useState<ImportantDocument[]>([])
+  const [documentEditing, setDocumentEditing] = useState(false)
+  const [editingDocument, setEditingDocument] = useState<ImportantDocument | null>(null)
+  const [documentCampaignId, setDocumentCampaignId] = useState('')
+  const [documentTitle, setDocumentTitle] = useState('')
+  const [documentContent, setDocumentContent] = useState('')
+  const [documentSaving, setDocumentSaving] = useState(false)
 
   const isAdmin = profile?.role === 'admin'
   const isGameMaster = isAdmin && selectedRoom?.status === 'running' && page === 'session'
@@ -179,6 +195,7 @@ export default function App() {
       'role_catalog',
       'profiles',
       'lore_pages',
+      'important_documents',
       'game_rooms',
       'game_room_players',
     ].forEach((table) => {
@@ -360,6 +377,7 @@ export default function App() {
       catalog,
       roleData,
       lore,
+      documents,
       roomData,
       roomPlayerData,
       rollData,
@@ -378,6 +396,7 @@ export default function App() {
       supabase.from('item_catalog').select('id,name,description').order('name'),
       supabase.from('role_catalog').select('*').order('name'),
       supabase.from('lore_pages').select('id,campaign_id,blocks').order('id'),
+      supabase.from('important_documents').select('*').order('created_at', { ascending: false }),
       supabase.from('game_rooms').select('*').order('created_at', { ascending: false }),
       supabase.from('game_room_players').select('*'),
       supabase.from('game_rolls').select('*').order('created_at', { ascending: false }).limit(30),
@@ -394,6 +413,7 @@ export default function App() {
       catalog.error ||
       roleData.error ||
       lore.error ||
+      documents.error ||
       roomData.error ||
       roomPlayerData.error ||
       rollData.error ||
@@ -422,6 +442,7 @@ export default function App() {
     )
     const loadedLorePages = (lore.data ?? []) as LorePage[]
     setLorePages(loadedLorePages)
+    setImportantDocuments((documents.data ?? []) as ImportantDocument[])
     setLoreBlocks(
       loadedLorePages.find((entry) => entry.campaign_id === (loreCampaignId || null))?.blocks ?? [],
     )
@@ -498,6 +519,59 @@ export default function App() {
     setLoreEditing(false)
     await loadData(false)
     flash('Lore enregistré.')
+  }
+  function startNewImportantDocument(campaignId: string) {
+    setDocumentCampaignId(campaignId)
+    setEditingDocument(null)
+    setDocumentTitle('')
+    setDocumentContent('')
+    setDocumentEditing(true)
+  }
+
+  function startEditImportantDocument(document: ImportantDocument) {
+    setDocumentCampaignId(document.campaign_id)
+    setEditingDocument(document)
+    setDocumentTitle(document.title)
+    setDocumentContent(document.content)
+    setDocumentEditing(true)
+  }
+
+  function cancelImportantDocumentEdit() {
+    setDocumentEditing(false)
+    setEditingDocument(null)
+    setDocumentTitle('')
+    setDocumentContent('')
+  }
+
+  async function saveImportantDocument(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!supabase || !isAdmin || !user || !documentCampaignId) return
+    if (!documentTitle.trim()) return flash('Indique le nom du document.')
+    setDocumentSaving(true)
+    const payload = {
+      campaign_id: documentCampaignId,
+      title: documentTitle.trim(),
+      content: documentContent,
+      updated_by: user.id,
+      updated_at: new Date().toISOString(),
+    }
+    const result = editingDocument
+      ? await supabase.from('important_documents').update(payload).eq('id', editingDocument.id)
+      : await supabase.from('important_documents').insert(payload)
+    setDocumentSaving(false)
+    if (result.error) return flash(result.error.message)
+    cancelImportantDocumentEdit()
+    await loadData(false)
+    flash(editingDocument ? 'Document modifié.' : 'Document ajouté.')
+  }
+
+  async function deleteImportantDocument(document: ImportantDocument) {
+    if (!supabase || !isAdmin) return
+    if (!confirm(`Supprimer le document « ${document.title} » ?`)) return
+    const { error } = await supabase.from('important_documents').delete().eq('id', document.id)
+    if (error) return flash(error.message)
+    await loadData(false)
+    flash('Document supprimé.')
   }
 
   async function saveCampaign(e: FormEvent<HTMLFormElement>) {
@@ -1061,6 +1135,15 @@ export default function App() {
           <BookOpen size={17} /> Lore
         </button>
         <button
+          className={`nav-link ${page === 'documents' ? 'active' : ''}`}
+          onClick={() => {
+            cancelImportantDocumentEdit()
+            setPage('documents')
+          }}
+        >
+          <FileText size={17} /> Documents importants
+        </button>
+        <button
           className={`nav-link ${page === 'roles' ? 'active' : ''}`}
           onClick={() => setPage('roles')}
         >
@@ -1106,7 +1189,9 @@ export default function App() {
                     ? 'ARCHÉTYPES'
                     : page === 'lore'
                       ? 'LORE'
-                      : page === 'session'
+                      : page === 'documents'
+                        ? 'DOCUMENTS IMPORTANTS'
+                        : page === 'session'
                         ? 'SESSION EN COURS'
                         : 'MES CAMPAGNES'}
             </span>
@@ -2230,6 +2315,146 @@ export default function App() {
                         ))}
                       </div>
                     </>
+                  )}
+                </>
+              )}
+              {page === 'documents' && (
+                <>
+                  <div className="page-heading">
+                    <div>
+                      <p className="eyebrow">ARCHIVES DE CAMPAGNE</p>
+                      <h1>
+                        Documents importants<span className="gold-dot">.</span>
+                      </h1>
+                      <p className="muted">
+                        Retrouvez les notes, règles, contrats et autres documents utiles à chaque aventure.
+                      </p>
+                    </div>
+                    <div className="heading-icon">
+                      <FileText size={23} />
+                    </div>
+                  </div>
+                  {documentEditing && isAdmin ? (
+                    <form className="important-document-editor" onSubmit={saveImportantDocument}>
+                      <div className="important-document-editor-heading">
+                        <div>
+                          <p className="eyebrow">
+                            {editingDocument ? 'MODIFICATION' : 'NOUVEAU DOCUMENT'}
+                          </p>
+                          <h2>
+                            {campaigns.find((campaign) => campaign.id === documentCampaignId)?.name ??
+                              'Campagne'}
+                          </h2>
+                        </div>
+                      </div>
+                      <label className="important-document-field">
+                        <span>Nom du document</span>
+                        <input
+                          value={documentTitle}
+                          onChange={(e) => setDocumentTitle(e.target.value)}
+                          placeholder="Ex. Règles de la cité, Contrat de mission…"
+                          maxLength={160}
+                          required
+                        />
+                      </label>
+                      <label className="important-document-field">
+                        <span>Contenu</span>
+                        <textarea
+                          value={documentContent}
+                          onChange={(e) => setDocumentContent(e.target.value)}
+                          placeholder="Écris ici le contenu du document…"
+                          rows={16}
+                        />
+                      </label>
+                      <div className="important-document-form-actions">
+                        <button
+                          type="button"
+                          className="secondary-button"
+                          onClick={cancelImportantDocumentEdit}
+                        >
+                          Annuler
+                        </button>
+                        <button type="submit" className="primary-button" disabled={documentSaving}>
+                          <Save size={15} /> {documentSaving ? 'Enregistrement…' : 'Enregistrer'}
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="important-document-sections">
+                      {campaigns.map((campaign) => {
+                        const campaignDocuments = importantDocuments.filter(
+                          (document) => document.campaign_id === campaign.id,
+                        )
+                        return (
+                          <section className="important-document-section" key={campaign.id}>
+                            <div className="important-document-section-heading">
+                              <div>
+                                <p className="eyebrow">CAMPAGNE</p>
+                                <h2>{campaign.name}</h2>
+                              </div>
+                              {isAdmin && (
+                                <button
+                                  className="secondary-button"
+                                  onClick={() => startNewImportantDocument(campaign.id)}
+                                >
+                                  <Plus size={15} /> Ajouter un document
+                                </button>
+                              )}
+                            </div>
+                            {campaignDocuments.length === 0 ? (
+                              <div className="important-document-empty">
+                                <FileText size={23} />
+                                <p>
+                                  {isAdmin
+                                    ? 'Aucun document pour cette campagne. Tu peux en ajouter un.'
+                                    : 'Aucun document important n’a encore été ajouté.'}
+                                </p>
+                              </div>
+                            ) : (
+                              <div className="important-document-grid">
+                                {campaignDocuments.map((document) => (
+                                  <article className="important-document-card" key={document.id}>
+                                    <div className="important-document-card-heading">
+                                      <div className="important-document-title">
+                                        <FileText size={18} />
+                                        <h3>{document.title}</h3>
+                                      </div>
+                                      {isAdmin && (
+                                        <div className="important-document-actions">
+                                          <button
+                                            className="tiny-action"
+                                            title="Modifier le document"
+                                            onClick={() => startEditImportantDocument(document)}
+                                          >
+                                            <Pencil size={14} />
+                                          </button>
+                                          <button
+                                            className="tiny-action"
+                                            title="Supprimer le document"
+                                            onClick={() => void deleteImportantDocument(document)}
+                                          >
+                                            <Trash2 size={14} />
+                                          </button>
+                                        </div>
+                                      )}
+                                    </div>
+                                    <p className="important-document-content">
+                                      {document.content || 'Ce document ne contient pas encore de texte.'}
+                                    </p>
+                                  </article>
+                                ))}
+                              </div>
+                            )}
+                          </section>
+                        )
+                      })}
+                      {campaigns.length === 0 && (
+                        <div className="empty-state">
+                          <FileText size={25} />
+                          <p>Crée d’abord une campagne pour y ajouter des documents importants.</p>
+                        </div>
+                      )}
+                    </div>
                   )}
                 </>
               )}
