@@ -44,6 +44,7 @@ import type {
   GameRoomPlayer,
   GameRoll,
   GameRollCard,
+  ImportantDocument,
 } from '../types'
 
 type LoreBlock = {
@@ -73,14 +74,6 @@ function catalogItemFor(item: Item): CatalogItem | null {
 }
 
 type LorePage = { id: number; campaign_id: string | null; blocks: LoreBlock[] }
-type ImportantDocument = {
-  id: string
-  campaign_id: string
-  title: string
-  content: string
-  updated_at: string
-  updated_by: string | null
-}
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null)
