@@ -481,9 +481,7 @@ export default function App() {
   async function saveLore() {
     if (!supabase || !isAdmin || !user) return
     setLoreSaving(true)
-    const existingPage = lorePages.find(
-      (entry) => entry.campaign_id === (loreCampaignId || null),
-    )
+    const existingPage = lorePages.find((entry) => entry.campaign_id === (loreCampaignId || null))
     const payload = {
       title: loreCampaignId
         ? `Lore — ${campaigns.find((campaign) => campaign.id === loreCampaignId)?.name ?? 'Campagne'}`
@@ -797,7 +795,10 @@ export default function App() {
           .delete()
           .in('id', oldRoomIds)
         if (deleteHistoryError)
-          console.warn('Suppression des anciennes sessions impossible :', deleteHistoryError.message)
+          console.warn(
+            'Suppression des anciennes sessions impossible :',
+            deleteHistoryError.message,
+          )
       }
     }
     await loadData(false)
@@ -1939,8 +1940,9 @@ export default function App() {
                           const nextCampaignId = event.target.value
                           setLoreCampaignId(nextCampaignId)
                           setLoreBlocks(
-                            lorePages.find((entry) => entry.campaign_id === (nextCampaignId || null))
-                              ?.blocks ?? [],
+                            lorePages.find(
+                              (entry) => entry.campaign_id === (nextCampaignId || null),
+                            )?.blocks ?? [],
                           )
                         }}
                       >

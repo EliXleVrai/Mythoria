@@ -3223,7 +3223,6 @@ body::before {
   pointer-events: none;
 }
 
-
 /* Sélecteur de section du Lore : univers général ou campagne. */
 .lore-campaign-picker {
   display: flex;
