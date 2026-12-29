@@ -3210,3 +3210,16 @@ body::before {
 .admin-inventory-empty {
   font-size: 11px;
 }
+
+
+/* Les cartes de campagne sont entièrement cliquables, pas seulement leur libellé. */
+.campaign-card-clickable {
+  cursor: pointer;
+}
+.campaign-card-clickable:focus-visible {
+  outline: 2px solid #e2bd73;
+  outline-offset: 4px;
+}
+.campaign-card-clickable .campaign-open-label {
+  pointer-events: none;
+}
