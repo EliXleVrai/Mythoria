@@ -52,7 +52,7 @@ export type Item = {
   character_id: string
   item_id: number
   quantity: number
-  item_catalog?: CatalogItem[] | null
+  item_catalog?: CatalogItem | CatalogItem[] | null
 }
 
 export type Profile = {
