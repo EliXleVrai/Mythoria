@@ -308,12 +308,7 @@ export default function App() {
         })
 
         const rollIds = roomRolls.map((roll) => roll.id)
-        if (rollIds.length === 0) {
-          setRevealedRollCards((current) =>
-            current.filter((card) => !current.some((entry) => entry.roll_id === card.roll_id)),
-          )
-          return
-        }
+        if (rollIds.length === 0) return
 
         const { data: cards, error: cardsError } = await client
           .from('game_roll_cards')
