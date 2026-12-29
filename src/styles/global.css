@@ -3211,7 +3211,6 @@ body::before {
   font-size: 11px;
 }
 
-
 /* Les cartes de campagne sont entièrement cliquables, pas seulement leur libellé. */
 .campaign-card-clickable {
   cursor: pointer;

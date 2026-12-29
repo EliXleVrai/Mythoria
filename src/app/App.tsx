@@ -218,8 +218,7 @@ export default function App() {
       { event: '*', schema: 'public', table: 'game_roll_cards' },
       async (payload) => {
         const eventCard = (payload.eventType === 'DELETE' ? payload.old : payload.new) as
-          | Partial<GameRollCard>
-          | undefined
+          Partial<GameRollCard> | undefined
         if (!eventCard?.roll_id || eventCard.card_index == null) return
         if (payload.eventType === 'DELETE') {
           setRevealedRollCards((current) =>
