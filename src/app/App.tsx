@@ -71,6 +71,8 @@ function catalogItemFor(item: Item): CatalogItem | null {
   return Array.isArray(relation) ? (relation[0] ?? null) : (relation ?? null)
 }
 
+type LorePage = { id: number; campaign_id: string | null; blocks: LoreBlock[] }
+
 export default function App() {
   const [user, setUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
@@ -117,6 +119,8 @@ export default function App() {
   const [adminCampaignId, setAdminCampaignId] = useState('')
   const [adminCharacterId, setAdminCharacterId] = useState('')
   const [loreBlocks, setLoreBlocks] = useState<LoreBlock[]>([])
+  const [lorePages, setLorePages] = useState<LorePage[]>([])
+  const [loreCampaignId, setLoreCampaignId] = useState('')
   const [loreEditing, setLoreEditing] = useState(false)
   const [loreSaving, setLoreSaving] = useState(false)
 
@@ -373,7 +377,7 @@ export default function App() {
         .select('id,character_id,item_id,quantity,item_catalog(id,name,description)'),
       supabase.from('item_catalog').select('id,name,description').order('name'),
       supabase.from('role_catalog').select('*').order('name'),
-      supabase.from('lore_pages').select('blocks').eq('id', 1).maybeSingle(),
+      supabase.from('lore_pages').select('id,campaign_id,blocks').order('id'),
       supabase.from('game_rooms').select('*').order('created_at', { ascending: false }),
       supabase.from('game_room_players').select('*'),
       supabase.from('game_rolls').select('*').order('created_at', { ascending: false }).limit(30),
@@ -416,7 +420,11 @@ export default function App() {
         ? (((roomData.data ?? []).find((room) => room.id === current.id) as GameRoom) ?? null)
         : null,
     )
-    setLoreBlocks((lore.data?.blocks ?? []) as LoreBlock[])
+    const loadedLorePages = (lore.data ?? []) as LorePage[]
+    setLorePages(loadedLorePages)
+    setLoreBlocks(
+      loadedLorePages.find((entry) => entry.campaign_id === (loreCampaignId || null))?.blocks ?? [],
+    )
     if (showLoader) setLoading(false)
   }
 
@@ -473,15 +481,24 @@ export default function App() {
   async function saveLore() {
     if (!supabase || !isAdmin || !user) return
     setLoreSaving(true)
-    const { error } = await supabase.from('lore_pages').upsert({
-      id: 1,
-      title: 'Lore de Mythoria',
+    const existingPage = lorePages.find(
+      (entry) => entry.campaign_id === (loreCampaignId || null),
+    )
+    const payload = {
+      title: loreCampaignId
+        ? `Lore — ${campaigns.find((campaign) => campaign.id === loreCampaignId)?.name ?? 'Campagne'}`
+        : 'Lore de Mythoria',
+      campaign_id: loreCampaignId || null,
       blocks: loreBlocks,
       updated_by: user.id,
-    })
+    }
+    const result = existingPage
+      ? await supabase.from('lore_pages').update(payload).eq('id', existingPage.id)
+      : await supabase.from('lore_pages').insert(payload)
     setLoreSaving(false)
-    if (error) return flash(error.message)
+    if (result.error) return flash(result.error.message)
     setLoreEditing(false)
+    await loadData(false)
     flash('Lore enregistré.')
   }
 
@@ -764,6 +781,25 @@ export default function App() {
       .eq('id', room.id)
     if (error) return flash(error.message)
     setSelectedRoom({ ...room, status: 'finished' })
+    const { data: finishedRooms, error: historyError } = await supabase
+      .from('game_rooms')
+      .select('id')
+      .eq('campaign_id', room.campaign_id)
+      .eq('status', 'finished')
+      .order('finished_at', { ascending: false, nullsFirst: false })
+    if (historyError) {
+      console.warn('Nettoyage de l’historique des sessions impossible :', historyError.message)
+    } else {
+      const oldRoomIds = (finishedRooms ?? []).slice(3).map((entry) => entry.id)
+      if (oldRoomIds.length) {
+        const { error: deleteHistoryError } = await supabase
+          .from('game_rooms')
+          .delete()
+          .in('id', oldRoomIds)
+        if (deleteHistoryError)
+          console.warn('Suppression des anciennes sessions impossible :', deleteHistoryError.message)
+      }
+    }
     await loadData(false)
     setPage('character')
     flash('La session est terminée.')
@@ -1894,11 +1930,33 @@ export default function App() {
                     </div>
                   </div>
                   <div className="lore-toolbar">
+                    <label className="lore-campaign-picker">
+                      <span>Section du Lore</span>
+                      <select
+                        value={loreCampaignId}
+                        disabled={loreEditing}
+                        onChange={(event) => {
+                          const nextCampaignId = event.target.value
+                          setLoreCampaignId(nextCampaignId)
+                          setLoreBlocks(
+                            lorePages.find((entry) => entry.campaign_id === (nextCampaignId || null))
+                              ?.blocks ?? [],
+                          )
+                        }}
+                      >
+                        <option value="">Lore général</option>
+                        {campaigns.map((campaign) => (
+                          <option value={campaign.id} key={campaign.id}>
+                            {campaign.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                     {isAdmin && (
                       <>
                         {!loreEditing ? (
                           <button className="primary-button" onClick={() => setLoreEditing(true)}>
-                            <Pencil size={15} /> Modifier le Lore
+                            <Pencil size={15} /> Modifier cette section
                           </button>
                         ) : (
                           <>
@@ -1972,8 +2030,8 @@ export default function App() {
                         <h3>Les chroniques sont encore vierges.</h3>
                         <p>
                           {isAdmin
-                            ? 'Active le mode modification pour commencer à écrire.'
-                            : 'Le maître du jeu n’a pas encore ajouté de contenu.'}
+                            ? 'Active le mode modification pour commencer à écrire dans cette section.'
+                            : 'Aucun contenu n’a encore été ajouté à cette section.'}
                         </p>
                       </div>
                     )}
