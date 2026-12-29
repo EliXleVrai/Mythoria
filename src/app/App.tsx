@@ -1930,37 +1930,96 @@ export default function App() {
                       <BookOpen size={23} />
                     </div>
                   </div>
-                  <div className="lore-toolbar">
-                    <label className="lore-campaign-picker">
-                      <span>Section du Lore</span>
-                      <select
-                        value={loreCampaignId}
-                        disabled={loreEditing}
-                        onChange={(event) => {
-                          const nextCampaignId = event.target.value
-                          setLoreCampaignId(nextCampaignId)
-                          setLoreBlocks(
-                            lorePages.find(
-                              (entry) => entry.campaign_id === (nextCampaignId || null),
-                            )?.blocks ?? [],
-                          )
-                        }}
-                      >
-                        <option value="">Lore général</option>
-                        {campaigns.map((campaign) => (
-                          <option value={campaign.id} key={campaign.id}>
-                            {campaign.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    {isAdmin && (
-                      <>
-                        {!loreEditing ? (
-                          <button className="primary-button" onClick={() => setLoreEditing(true)}>
-                            <Pencil size={15} /> Modifier cette section
-                          </button>
-                        ) : (
+                  {!loreEditing ? (
+                    <div className="lore-sections">
+                      {[
+                        {
+                          id: null,
+                          campaign_id: null,
+                          title: 'Lore général',
+                          blocks:
+                            lorePages.find((entry) => entry.campaign_id === null)?.blocks ?? [],
+                        },
+                        ...campaigns.map((campaign) => ({
+                          id:
+                            lorePages.find((entry) => entry.campaign_id === campaign.id)?.id ??
+                            null,
+                          campaign_id: campaign.id,
+                          title: campaign.name,
+                          blocks:
+                            lorePages.find((entry) => entry.campaign_id === campaign.id)?.blocks ??
+                            [],
+                        })),
+                      ].map((section) => (
+                        <section className="lore-section" key={section.campaign_id ?? 'general'}>
+                          <div className="lore-section-heading">
+                            <div>
+                              <p className="eyebrow">
+                                {section.campaign_id ? 'CHRONIQUE DE CAMPAGNE' : 'UNIVERS'}
+                              </p>
+                              <h2>{section.title}</h2>
+                            </div>
+                            {isAdmin && (
+                              <button
+                                className="secondary-button"
+                                onClick={() => {
+                                  setLoreCampaignId(section.campaign_id ?? '')
+                                  setLoreBlocks(section.blocks)
+                                  setLoreEditing(true)
+                                }}
+                              >
+                                <Pencil size={15} /> Modifier
+                              </button>
+                            )}
+                          </div>
+                          <div className="lore-document">
+                            {section.blocks.length === 0 ? (
+                              <div className="empty-state">
+                                <BookOpen size={24} />
+                                <p>
+                                  {isAdmin
+                                    ? 'Aucun contenu pour le moment. Clique sur Modifier pour écrire.'
+                                    : 'Aucun contenu n’a encore été ajouté.'}
+                                </p>
+                              </div>
+                            ) : (
+                              section.blocks.map((block) => (
+                                <section className={`lore-block lore-${block.type}`} key={block.id}>
+                                  {block.type === 'heading' && <h2>{block.content}</h2>}
+                                  {block.type === 'text' && (
+                                    <p className="lore-paragraph">{block.content}</p>
+                                  )}
+                                  {block.type === 'image' && (
+                                    <>
+                                      {block.url && (
+                                        <img
+                                          className={`lore-image align-${block.align ?? 'center'} width-${block.width ?? 'large'}`}
+                                          src={block.url}
+                                          alt={block.caption || 'Illustration du Lore'}
+                                        />
+                                      )}
+                                      {block.caption && (
+                                        <p className="lore-caption">{block.caption}</p>
+                                      )}
+                                    </>
+                                  )}
+                                </section>
+                              ))
+                            )}
+                          </div>
+                        </section>
+                      ))}
+                    </div>
+                  ) : (
+                    <>
+                      <div className="lore-toolbar">
+                        <strong>
+                          Modification :{' '}
+                          {loreCampaignId
+                            ? campaigns.find((campaign) => campaign.id === loreCampaignId)?.name
+                            : 'Lore général'}
+                        </strong>
+                        {isAdmin && (
                           <>
                             <button
                               className="secondary-button"
@@ -1980,9 +2039,7 @@ export default function App() {
                             </button>
                           </>
                         )}
-                      </>
-                    )}
-                  </div>
+                      </div>
                   {loreEditing && isAdmin && (
                     <div className="lore-add-toolbar">
                       <button
@@ -2168,6 +2225,8 @@ export default function App() {
                       </section>
                     ))}
                   </div>
+                    </>
+                  )}
                 </>
               )}
               {page === 'roles' && (
