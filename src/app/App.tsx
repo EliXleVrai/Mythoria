@@ -176,6 +176,9 @@ export default function App() {
       setRoomPlayers([])
       setGameRolls([])
       setRevealedRollCards([])
+      setImportantDocuments([])
+      setDocumentEditing(false)
+      setEditingDocument(null)
       setSelectedRoom(null)
       setLoading(false)
       return
