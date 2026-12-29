@@ -1761,11 +1761,11 @@ export default function App() {
                                           </div>
                                           <div className="item-copy">
                                             <strong>
-                                              {item.item_catalog?.[0]?.name ??
+                                              {catalogItemFor(item)?.name ??
                                                 `Objet #${item.item_id}`}
                                             </strong>
                                             <span>
-                                              {item.item_catalog?.[0]?.description ||
+                                              {catalogItemFor(item)?.description ||
                                                 'Sans description'}
                                             </span>
                                           </div>
@@ -2319,7 +2319,7 @@ export default function App() {
                             .map((item) => (
                               <div className="admin-inventory-item" key={item.id}>
                                 <span>
-                                  {item.item_catalog?.[0]?.name ?? 'Objet'} ×{item.quantity}
+                                  {catalogItemFor(item)?.name ?? 'Objet'} ×{item.quantity}
                                 </span>
                                 <button
                                   className="tiny-action"
