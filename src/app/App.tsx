@@ -1188,8 +1188,8 @@ export default function App() {
                       : page === 'documents'
                         ? 'DOCUMENTS IMPORTANTS'
                         : page === 'session'
-                        ? 'SESSION EN COURS'
-                        : 'MES CAMPAGNES'}
+                          ? 'SESSION EN COURS'
+                          : 'MES CAMPAGNES'}
             </span>
           </div>
           <div className="top-user">
@@ -2323,7 +2323,8 @@ export default function App() {
                         Documents importants<span className="gold-dot">.</span>
                       </h1>
                       <p className="muted">
-                        Retrouvez les notes, règles, contrats et autres documents utiles à chaque aventure.
+                        Retrouvez les notes, règles, contrats et autres documents utiles à chaque
+                        aventure.
                       </p>
                     </div>
                     <div className="heading-icon">
@@ -2338,8 +2339,8 @@ export default function App() {
                             {editingDocument ? 'MODIFICATION' : 'NOUVEAU DOCUMENT'}
                           </p>
                           <h2>
-                            {campaigns.find((campaign) => campaign.id === documentCampaignId)?.name ??
-                              'Campagne'}
+                            {campaigns.find((campaign) => campaign.id === documentCampaignId)
+                              ?.name ?? 'Campagne'}
                           </h2>
                         </div>
                       </div>
@@ -2435,7 +2436,8 @@ export default function App() {
                                       )}
                                     </div>
                                     <p className="important-document-content">
-                                      {document.content || 'Ce document ne contient pas encore de texte.'}
+                                      {document.content ||
+                                        'Ce document ne contient pas encore de texte.'}
                                     </p>
                                   </article>
                                 ))}
