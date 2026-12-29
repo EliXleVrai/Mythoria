@@ -66,6 +66,11 @@ const emptyCharacter = {
   defense: 10,
 }
 
+function catalogItemFor(item: Item): CatalogItem | null {
+  const relation = item.item_catalog
+  return Array.isArray(relation) ? (relation[0] ?? null) : (relation ?? null)
+}
+
 export default function App() {
   const [user, setUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
@@ -177,37 +182,63 @@ export default function App() {
         void loadData(false)
       })
     })
-    channel.on(
+    channel.subscribe((status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        console.warn('Mythoria Realtime indisponible :', status)
+      }
+    })
+
+    // Canal séparé pour les jets : les autres tables ne saturent pas les abonnements Realtime.
+    const rollChannel = client.channel('mythoria-roll-updates')
+    rollChannel.on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'game_rolls' },
-      (payload) => {
+      async (payload) => {
         if (payload.eventType === 'DELETE') {
           const deleted = payload.old as Partial<GameRoll>
           setGameRolls((current) => current.filter((roll) => roll.id !== deleted.id))
           return
         }
-        const updated = payload.new as GameRoll
-        if (!updated?.id) return
+        const eventRoll = payload.new as Partial<GameRoll>
+        if (!eventRoll?.id) return
+        const { data, error } = await client
+          .from('game_rolls')
+          .select('*')
+          .eq('id', eventRoll.id)
+          .maybeSingle()
+        if (error || !data) return
+        const updated = data as GameRoll
         setGameRolls((current) =>
           [updated, ...current.filter((roll) => roll.id !== updated.id)].slice(0, 30),
         )
       },
     )
-    channel.on(
+    rollChannel.on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'game_roll_cards' },
-      (payload) => {
+      async (payload) => {
+        const eventCard = (payload.eventType === 'DELETE' ? payload.old : payload.new) as
+          | Partial<GameRollCard>
+          | undefined
+        if (!eventCard?.roll_id || eventCard.card_index == null) return
         if (payload.eventType === 'DELETE') {
-          const deleted = payload.old as Partial<GameRollCard>
           setRevealedRollCards((current) =>
             current.filter(
-              (card) => card.roll_id !== deleted.roll_id || card.card_index !== deleted.card_index,
+              (card) =>
+                card.roll_id !== eventCard.roll_id || card.card_index !== eventCard.card_index,
             ),
           )
           return
         }
-        const updated = payload.new as GameRollCard
-        if (!updated?.roll_id || !updated.revealed_at) return
+        const { data, error } = await client
+          .from('game_roll_cards')
+          .select('roll_id,card_index,card_number,revealed_at')
+          .eq('roll_id', eventCard.roll_id)
+          .eq('card_index', eventCard.card_index)
+          .not('revealed_at', 'is', null)
+          .maybeSingle()
+        if (error || !data) return
+        const updated = data as GameRollCard
         setRevealedRollCards((current) => [
           updated,
           ...current.filter(
@@ -216,13 +247,31 @@ export default function App() {
         ])
       },
     )
-    channel.subscribe((status) => {
+    rollChannel.subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        void client
+          .from('game_rolls')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(30)
+          .then(({ data }) => {
+            if (data) setGameRolls(data as GameRoll[])
+          })
+        void client
+          .from('game_roll_cards')
+          .select('roll_id,card_index,card_number,revealed_at')
+          .not('revealed_at', 'is', null)
+          .then(({ data }) => {
+            if (data) setRevealedRollCards(data as GameRollCard[])
+          })
+      }
       if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        console.warn('Mythoria Realtime indisponible :', status)
+        console.warn('Mythoria Realtime des jets indisponible :', status)
       }
     })
     return () => {
       void client.removeChannel(channel)
+      void client.removeChannel(rollChannel)
     }
   }, [user])
 
@@ -670,7 +719,21 @@ export default function App() {
     })
     setRollSubmitting(false)
     if (error) return flash(error.message)
-    await loadData(false)
+    if (typeof data === 'string') {
+      const { data: createdRoll, error: fetchError } = await supabase
+        .from('game_rolls')
+        .select('*')
+        .eq('id', data)
+        .single()
+      if (fetchError) return flash(fetchError.message)
+      if (createdRoll) {
+        const roll = createdRoll as GameRoll
+        setGameRolls((current) =>
+          [roll, ...current.filter((entry) => entry.id !== roll.id)].slice(0, 30),
+        )
+        setRevealedRollCards((current) => current.filter((card) => card.roll_id !== roll.id))
+      }
+    }
     flash(
       rollType === '8'
         ? 'Le jet de grande décision est prêt. Le maître du jeu choisit une carte.'
@@ -1000,7 +1063,20 @@ export default function App() {
                       {campaigns.map((c, i) => {
                         const character = campaignCharacter(c.id)
                         return (
-                          <article className="campaign-card" key={c.id}>
+                          <article
+                            className="campaign-card campaign-card-clickable"
+                            key={c.id}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Ouvrir la campagne ${c.name}`}
+                            onClick={() => openCampaign(c)}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault()
+                                openCampaign(c)
+                              }
+                            }}
+                          >
                             <div
                               className="campaign-cover"
                               style={{
@@ -1031,9 +1107,9 @@ export default function App() {
                                     </>
                                   )}
                                 </span>
-                                <button className="text-button" onClick={() => openCampaign(c)}>
+                                <span className="text-button campaign-open-label">
                                   Ouvrir <ChevronRight size={15} />
-                                </button>
+                                </span>
                               </div>
                             </div>
                           </article>
@@ -1261,10 +1337,10 @@ export default function App() {
                                   </div>
                                   <div className="item-copy">
                                     <strong>
-                                      {item.item_catalog?.[0]?.name ?? `Objet #${item.item_id}`}
+                                      {catalogItemFor(item)?.name ?? `Objet #${item.item_id}`}
                                     </strong>
                                     <span>
-                                      {item.item_catalog?.[0]?.description || 'Sans description'}
+                                      {catalogItemFor(item)?.description || 'Sans description'}
                                     </span>
                                   </div>
                                   <span className="item-quantity">×{item.quantity}</span>
